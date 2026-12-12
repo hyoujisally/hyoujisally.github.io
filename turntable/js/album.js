@@ -638,7 +638,7 @@ TT.album = function (root, opt) {
     book.insertBefore(nu, old); if (n === 2) paintSel(nu);
     if (reduce) { old.remove(); sp = nu; cur = n; paintHud(); busy = false; return; }
     const oL = old.querySelector('.pg.l'), oR = old.querySelector('.pg.r'), nL = nu.querySelector('.pg.l'), nR = nu.querySelector('.pg.r');
-    const cl = el => { const c = el.cloneNode(true); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.className = 'ifph'; f.replaceWith(d); }); return c; };
+    const cl = el => { const c = el.cloneNode(true); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.className = 'ifph'; f.replaceWith(d); }); c.querySelectorAll('img[loading]').forEach(m => m.removeAttribute('loading')); return c; };
     const hold = document.createElement('div'); hold.className = 'hold ' + (lt ? 'l' : 'r'); hold.appendChild(cl(lt ? oL : oR));
     const leaf = document.createElement('div'); leaf.className = 'leaf ' + (lt ? 'fw' : 'bw');
     leaf.innerHTML = `<div class="face front"></div><div class="face back"></div>`;

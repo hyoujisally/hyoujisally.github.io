@@ -715,3 +715,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 .al .endp .tk{color:var(--acc)}
 .al .endt{font-size:1.9cqw;font-weight:200;line-height:1.15;margin-top:.4cqw;max-width:30cqw}
 .al .endn{margin-top:1.4cqw;font-size:.95cqw}
+
+/* turning fix: nothing inside a turning page may get its own compositing layer (scroll areas, masks, filters),
+   or Chrome stops hiding the page's back and the leaf flickers see-through. The grain is a plain background instead. */
+.al .leaf .flow,.al .hold .flow,.al .cleaf .flow{overflow:hidden !important}
+.al .leaf .face{background:#fff}
+.al .leaf .shade,.al .cleaf .shade{-webkit-mask-image:none;mask-image:none;filter:none;
+  background:var(--grain) 0 0/160px,linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.1) 30%,rgba(0,0,0,.02) 65%,rgba(0,0,0,0) 88%)}
+.al .leaf img.zm,.al .hold img.zm,.al .cleaf img.zm{transition:none}
