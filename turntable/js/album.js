@@ -363,7 +363,7 @@ TT.album = function (root, opt) {
   function rblocks(ps, depth, i, out) {
     (ps || []).forEach(p => {
       const d = depth + (p.sub ? 1 : 0);
-      if (p.h) out.push({ html: d ? `<h4 class="sh4">${esc(p.h)}</h4>` : `<h3 class="sh3">${esc(p.h)}</h3>`, keep: 1 });
+      if (p.h) out.push({ html: d ? `<h4 class="sh4">${esc(p.h)}</h4>` : `<h3 class="sh3">${esc(p.h)}</h3>`, keep: 1, lvl: d ? 4 : 3 });
       (p.p || []).forEach(x => out.push({ html: `<p class="pp${p.fold ? ' fold-s' : ''}">${tx(x)}</p>` }));
       if (p.facts) out.push({ html: `<dl class="facts pfx">${p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${tx(v)}</dd>`).join('')}</dl>` });
       (p.list || []).forEach(l => out.push({ html: `<ul class="pl"><li>${typeof l === 'string' ? tx(l) : `<span class="lt">${esc(l.t)}</span>${(l.items || []).length ? `<ul>${l.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}`}</li></ul>` }));
@@ -449,7 +449,7 @@ TT.album = function (root, opt) {
         { t: 'Live Concert Photography', ty: 'Photography', c: '#2486b4', k: 'Task', cover: 'img/concert/df/df1.jpg',
           s: 'Capturing the energy of a live performance from the crowd, in low light and constant motion: Men I Trust, Suki Waterhouse, Dominic Fike, BOYNEXTDOOR and The Smashing Pumpkins.',
           f: [['Role', 'Photographer'], ['Skills', 'Live event photography, editing']], links: () => [], gloss: 0,
-          blocks: () => (CON.panels || []).filter(p => p.figs).reduce((o, p) => { o.push({ html: `<h3 class="sh3">${esc(p.h)}</h3>`, keep: 1 }, { html: `<p class="pp dim">${esc((p.p || [])[0] || '')}</p>`, keep: 1 });
+          blocks: () => (CON.panels || []).filter(p => p.figs).reduce((o, p) => { o.push({ html: `<h3 class="sh3">${esc(p.h)}</h3>`, keep: 1, lvl: 3 }, { html: `<p class="pp dim">${esc((p.p || [])[0] || '')}</p>`, keep: 1 });
             chunk(p.figs, 3).forEach(r => o.push({ html: cropRow(r, 3, .72) })); return o; }, []) },
         { t: 'Digital Fashion and the Body', ty: 'Fashion design and art direction', c: '#3b72b8', k: 'Question', cover: BODY.cover,
           s: 'What happens when our own bodies reject chronological consistency? The Chronology of the Disobedient Body is a three-garment series, one garment for each player in how we perceive time.',
@@ -457,7 +457,7 @@ TT.album = function (root, opt) {
           links: () => BODY.pdf ? [[BODY.pdf, 'Read the magazine (PDF)']] : [],
           fill: () => `<div class="mag4">${(BODY.magazine || []).map((s, n) => `<img class="zm" src="${u(s)}" alt="The Chronology of the Disobedient Body, magazine page ${n + 1}" data-cap="Magazine page ${n + 1}" loading="lazy">`).join('')}</div>`,
           blocks: () => BODY.pages.reduce((o, g) => { const n = g.files ? g.files.length : g.n, fs = Array.from({ length: n }, (_, q) => ({ src: bodySrc(g, q), t: g.h, cap: `Photo ${q + 1} of ${n}`, alt: `${g.h}, photo ${q + 1}`, nc: 1 }));
-            o.push({ br: 1 }, { html: `<h3 class="sh3">${esc(g.h)}</h3>`, keep: 1 }, { html: `<p class="pp">${esc(g.p)}</p>`, keep: 1 });
+            o.push({ br: 1 }, { html: `<h3 class="sh3">${esc(g.h)}</h3>`, keep: 1, lvl: 3 }, { html: `<p class="pp">${esc(g.p)}</p>`, keep: 1 });
             const h = n > 2 ? Math.min(...fs.map(f => (W - 2.4) / 3 / asp(f.src))) : 27;
             chunk(fs, n > 2 ? 3 : 2).forEach(r => o.push({ html: figRow(r, h, n > 2 ? 3 : 2) })); return o; }, []) },
         { t: 'Magazine Templates and Layouts', ty: 'Graphic design', c: '#5089c4', k: 'Task', cover: 'img/stitch/decades-cover.jpg',
@@ -467,7 +467,7 @@ TT.album = function (root, opt) {
           blocks: () => { const o = [], gr = ST.graphics || []; if (gr[0]) o.push({ html: mrow(gr[0], 14) });   // the title page: the first graphic
             chunk(ST.spreads || [], 3).forEach(r => { o.push({ br: 1 }); r.forEach(s => o.push({ html: mrow(s, 15.2) })); });   // spreads, three to a page
             gr.slice(1).forEach(g => o.push({ html: mrow(g, 14) }));   // the other graphics after the last spreads
-            const c = ST.covers; if (c) o.push({ br: 1 }, { html: `<h3 class="sh3">${esc(c.t)}</h3>`, keep: 1 }, { html: `<p class="pp"><span class="med">${esc(c.ed)}</span> ${esc(c.d)}</p>`, keep: 1 },
+            const c = ST.covers; if (c) o.push({ br: 1 }, { html: `<h3 class="sh3">${esc(c.t)}</h3>`, keep: 1, lvl: 3 }, { html: `<p class="pp"><span class="med">${esc(c.ed)}</span> ${esc(c.d)}</p>`, keep: 1 },
               ...chunk(c.imgs.map((s, n) => ({ src: s, t: c.t, cap: `Cover study ${n + 1}`, alt: `${c.t}, cover study ${n + 1}`, nc: 1 })), 2).map(r => ({ html: figRow(r, 18, 2) })));
             return o; } }] }];
   PJ.forEach((x, i) => { if (P[i]) P[i] = Object.assign({}, P[i], { t: x.t, ty: x.ty, d: x.s }); });
@@ -490,20 +490,44 @@ TT.album = function (root, opt) {
     const fill = e.embed ? embedHtml(e.embed) : e.fill ? e.fill() : '';
     const H0 = head(e, i, j), blocks = e.subs ? [] : (e.blocks ? e.blocks() : []);
     if (!MH) { MH = document.createElement('div'); MH.className = 'spread meas'; MH.setAttribute('aria-hidden', 'true'); book.appendChild(MH); }
-    MH.innerHTML = `<section class="pg l tp"><div class="in"><div class="tpage">${H0}${fill ? `<div class="fill">${fill.replace(/<iframe[^>]*><\/iframe>/, '')}</div>` : '<div class="flow"></div>'}</div></div></section><section class="pg r rp"><div class="in"><div class="flow cflow"></div></div></section>`;
-    const tflow = fill ? null : MH.querySelector('.tp .flow'), cflow = MH.querySelector('.cflow');
+    MH.innerHTML = `<section class="pg l tp"><div class="in"><div class="tpage">${H0}${fill ? `<div class="fill">${fill.replace(/<iframe[^>]*><\/iframe>/, '')}</div>` : '<div class="flow"></div>'}</div></div></section><section class="pg r rp"><div class="in"><div class="flow cflow"></div></div></section><section class="pg r rp"><div class="in"><div class="flow cflow probe"></div></div></section>`;
+    const tflow = fill ? null : MH.querySelector('.tp .flow'), cflow = MH.querySelector('.cflow:not(.probe)'), probe = MH.querySelector('.probe');
     const pages = [[]]; let box = tflow, cur = pages[0];
     const next = () => { pages.push(cur = []); box = cflow; box.innerHTML = ''; };
     if (!box) next();
     const over = () => box.scrollHeight > box.clientHeight + 1;
-    blocks.forEach(b => {
-      if (b.br) { if (cur.length || box === tflow) next(); return; }
-      box.insertAdjacentHTML('beforeend', b.html); cur.push(b);
-      if (!over() || (cur.length === 1 && box !== tflow)) return;
-      box.lastElementChild.remove(); cur.pop();
-      let carry = [];
-      if (cur.some(x => !x.keep)) while (cur.length && cur[cur.length - 1].keep) { carry.unshift(cur.pop()); box.lastElementChild.remove(); }
-      next(); carry.concat(b).forEach(x => { box.insertAdjacentHTML('beforeend', x.html); cur.push(x); });
+    // Sections are kept whole. A section (a heading and everything under it, pictures included) goes on the current page
+    // if it fits, otherwise on a fresh page. Only a section taller than a whole page is divided, at its sub-sections
+    // first, and only a sub-section taller than a page is divided between blocks (a heading never ends a page).
+    const fitsFresh = bl => { probe.innerHTML = bl.map(x => x.html).join(''); const ok = probe.scrollHeight <= probe.clientHeight + 1; probe.innerHTML = ''; return ok; };
+    const tryAdd = bl => { const n0 = box.children.length; bl.forEach(x => box.insertAdjacentHTML('beforeend', x.html));
+      if (over()) { while (box.children.length > n0) box.lastElementChild.remove(); return false; } cur.push(...bl); return true; };
+    const place = bl => { if (tryAdd(bl)) return true; if (fitsFresh(bl)) { if (cur.length || box === tflow) next(); tryAdd(bl); return true; } return false; };
+    // a (sub-)section taller than a page: it starts on a fresh page, breaks only between blocks, a heading never ends a
+    // page, and its last block is never left alone on the next page
+    const split = bl => {
+      if (cur.length || box === tflow) next();
+      let mine = 0;
+      bl.forEach((b, k) => {
+        box.insertAdjacentHTML('beforeend', b.html); cur.push(b); mine++;
+        if (!over() || mine === 1) return;
+        box.lastElementChild.remove(); cur.pop(); mine--;
+        const carry = [], take = () => { carry.unshift(cur.pop()); box.lastElementChild.remove(); mine--; };
+        while (mine > 1 && cur[cur.length - 1].keep) take();
+        if (k === bl.length - 1 && mine > 2) take();
+        next(); mine = 0; carry.concat(b).forEach(x => { box.insertAdjacentHTML('beforeend', x.html); cur.push(x); mine++; });
+      });
+    };
+    // split the blocks into page-break segments → sections (level-3 headings) → sub-sections (level-4 headings)
+    const segs = [[]]; blocks.forEach(b => b.br ? segs.push([]) : segs[segs.length - 1].push(b));
+    segs.forEach((seg, si) => {
+      if (si > 0 && (cur.length || box === tflow)) next();
+      const secs = []; seg.forEach(b => { if (b.lvl === 3 || !secs.length) secs.push([[]]); const sc = secs[secs.length - 1]; if (b.lvl === 4 && sc[sc.length - 1].length) sc.push([]); sc[sc.length - 1].push(b); });
+      secs.forEach(sc => {
+        if (sc.length > 1 && sc[0].every(x => x.keep)) sc.splice(0, 2, sc[0].concat(sc[1]));   // a bare heading goes with its first sub-section
+        if (place(sc.flat())) return;
+        sc.forEach(sub => { if (!place(sub)) split(sub); });
+      });
     });
     if (pages.length > 1 && !pages[pages.length - 1].length) pages.pop();
     const html = pages.map(p => p.map(b => b.html).join(''));
@@ -638,7 +662,7 @@ TT.album = function (root, opt) {
     book.insertBefore(nu, old); if (n === 2) paintSel(nu);
     if (reduce) { old.remove(); sp = nu; cur = n; paintHud(); busy = false; return; }
     const oL = old.querySelector('.pg.l'), oR = old.querySelector('.pg.r'), nL = nu.querySelector('.pg.l'), nR = nu.querySelector('.pg.r');
-    const cl = el => { const c = el.cloneNode(true); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.className = 'ifph'; f.replaceWith(d); }); c.querySelectorAll('img[loading]').forEach(m => m.removeAttribute('loading')); return c; };
+    const cl = el => { const c = el.cloneNode(true); keepVars(el, c); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.className = 'ifph'; f.replaceWith(d); }); c.querySelectorAll('img[loading]').forEach(m => m.removeAttribute('loading')); return c; };
     const hold = document.createElement('div'); hold.className = 'hold ' + (lt ? 'l' : 'r'); hold.appendChild(cl(lt ? oL : oR));
     const leaf = document.createElement('div'); leaf.className = 'leaf ' + (lt ? 'fw' : 'bw');
     leaf.innerHTML = `<div class="face front"></div><div class="face back"></div>`;
@@ -703,7 +727,7 @@ TT.album = function (root, opt) {
     const lf = document.createElement('div'); lf.className = 'cleaf';
     lf.innerHTML = '<div class="dface front"><div class="shade"></div></div><div class="dface back"><div class="bpg"></div></div>';
     const c = cover.cloneNode(true); c.removeAttribute('tabindex'); c.style.display = ''; lf.firstChild.insertBefore(c, lf.firstChild.firstChild);
-    const pl = sp.querySelector('.pg.l'); if (pl) { const c = pl.cloneNode(true); c.querySelectorAll('iframe').forEach(f => f.remove()); lf.querySelector('.bpg').appendChild(c); }
+    const pl = sp.querySelector('.pg.l'); if (pl) { const c = pl.cloneNode(true); keepVars(pl, c); c.querySelectorAll('iframe').forEach(f => f.remove()); lf.querySelector('.bpg').appendChild(c); }
     root.appendChild(lf); return lf;
   }
   const leafKF = (a, b) => [{ transform: `${P0}rotateY(${a}deg)` }, { transform: `${P0}rotateY(${(a + b) / 2}deg)`, offset: .5 }, { transform: `${P0}rotateY(${b}deg)` }];
@@ -746,6 +770,9 @@ TT.album = function (root, opt) {
     root.focus({ preventScroll: true }); return true;
   }
   root.addEventListener('wheel', e => { if (e.target.closest && e.target.closest('.nbd')) e.stopPropagation(); }, { passive: true });
+  // a page copied onto a turning leaf leaves its spread, and with it the project's colours (--acc, --dvc are set on the
+  // spread): carry them over, or a colour page turns transparent mid-turn
+  function keepVars(from, to) { const cs = getComputedStyle(from); ['--acc', '--dvc'].forEach(v => { const x = cs.getPropertyValue(v); if (x) to.style.setProperty(v, x.trim()); }); }
   // ---------- pictures open large when clicked ----------
   const lb = document.createElement('div'); lb.className = 'lbox'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Picture');
   lb.innerHTML = `<button class="lbx" data-lbx aria-label="Close">Close <span class="k">Esc</span></button><button class="lbp" data-lbp aria-label="Previous picture">◂</button><figure><img alt=""><figcaption></figcaption></figure><button class="lbn" data-lbn aria-label="Next picture">▸</button>`;

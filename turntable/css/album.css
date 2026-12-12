@@ -723,3 +723,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 .al .leaf .shade,.al .cleaf .shade{-webkit-mask-image:none;mask-image:none;filter:none;
   background:var(--grain) 0 0/160px,linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.1) 30%,rgba(0,0,0,.02) 65%,rgba(0,0,0,0) 88%)}
 .al .leaf img.zm,.al .hold img.zm,.al .cleaf img.zm{transition:none}
+/* nothing animates on a turning copy (animated stars and twinkles get their own layers and break the turn);
+   its corner and edge controls are left off */
+.al .leaf *,.al .hold *,.al .cleaf .bpg *{animation:none !important;transition:none !important}
+.al .leaf .pturn,.al .hold .pturn,.al .cleaf .pturn{display:none}
