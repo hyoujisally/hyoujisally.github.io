@@ -99,8 +99,9 @@ TT.album = function (root, opt) {
       if (S.q === 0 && (S.t === 'proj' || S.t === 'coll' || S.t === 'sub')) return ['data-next', 'Open', S.t === 'sub' ? PJ[S.i].subs[S.j].t : PJ[S.i].t];
       return [back ? `data-go="${n}"` : 'data-next', back ? 'Back to' : 'Next', back ? PJ[S.i].t : SHORT(SP[n])];
     }
+    if (k === 0) return ['data-home', 'Back', 'Cover'];   // the first page closes the album
     const n = prv(k);
-    return [n === k - 1 ? 'data-prev' : `data-go="${n}"`, 'Back', k === 0 ? 'Cover' : SHORT(SP[n])];
+    return [n === k - 1 ? 'data-prev' : `data-go="${n}"`, 'Back', SHORT(SP[n])];
   }
   function turnBtn(side, k) {
     const [at, sm, lab] = turnTo(side, k), ar = side === 'r' ? '▸' : '◂';
@@ -109,7 +110,7 @@ TT.album = function (root, opt) {
   }
   const sliver = k => { const S = SP[k], items = [['Cover', -1], ['About', 1], ['List', 2], ...P.map((_, i) => [no(i), MAIN[i]])];
     return `<nav class="sliver" aria-label="Sections"><span class="sl">Index</span>${items.map(([t, n]) => `<button ${n < 0 ? 'data-home' : `data-go="${n}"`} class="${n === k || (S.i != null && n === MAIN[S.i]) ? 'on' : ''}${t === '01' ? ' first' : ''}" aria-label="${/^\d/.test(t) ? 'Track ' + t : t}">${t}</button>`).join('')}
-    <div class="keys2"><span><span class="k" data-key="arrowleft">←</span><span class="k" data-key="arrowright">→</span><em>Turn</em></span><span><span class="k" data-key="arrowup">↑</span><span class="k" data-key="arrowdown">↓</span><em>Track</em></span><span><span class="k" data-key="enter">Enter</span><em>Open</em></span><span><span class="k" data-key="escape">Esc</span><em>List</em></span></div></nav>`; };
+    <div class="keys2"><span><span class="k" data-key="arrowleft">←</span><span class="k" data-key="arrowright">→</span><em>Turn</em></span><span><span class="k" data-key="arrowup">↑</span><span class="k" data-key="arrowdown">↓</span><em>Track</em></span><span><span class="k" data-key="enter">Enter</span><em>Open</em></span></div></nav>`; };
   const folio = n => `<p class="folio"><b>${String(n).padStart(2, '0')}</b></p>`;
   let K = 0;   // the spread being built, for the page turners
   const page = (side, inner, n, deco, cls) => `<section class="pg ${side}${cls ? ' ' + cls : ''}">${side === 'l' ? sliver(K) : ''}${deco || ''}<div class="in">${inner}</div>${folio(n)}${turnBtn(side, K)}</section>`;
