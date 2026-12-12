@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Portfolio as an album, one leaf at a time: the cover turns like a page</title>
+<script src="./vendor/open-from-disk.js" data-key="0d48b40a-d46c-4f71-adf7-4170297856ce" data-page="AlbumFlip.dc.html" onerror="if(location.protocol==='file:')document.addEventListener('DOMContentLoaded',function(){document.body.textContent='This page needs the files beside it. Extract the whole .zip file first, then open the page from the extracted folder.'})"></script>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="turntable/css/album.css">
+<script src="turntable/js/content.js"></script>
+<script src="turntable/js/sizes.js"></script>
+<script src="turntable/js/songs.js"></script>
+<script src="turntable/js/album.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{setRoot}}"></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+// The flip version: the title page is the front cover on the right and turns over to the left, one leaf at a time.
+// The portfolio as an album package. Everything lives in turntable/js/album.js and turntable/css/album.css;
+// the CD pictures are img/cd/cd-silver.png and img/cd/cd-blue.png.
+class Component extends DCLogic {
+  renderVals() { return { setRoot: el => { this.root = el; } }; }
+  componentDidMount() { if (this.root) this.off = TT.album(this.root, { flip: true }); }
+  componentWillUnmount() { if (this.off) this.off(); }
+}
+</script>
+</body>
+</html>
