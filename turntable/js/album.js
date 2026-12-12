@@ -88,7 +88,7 @@ TT.album = function (root, opt) {
 
   // turning on the page: dog-eared corners at the outer bottom of each page
   const SHORT = S => S.t === 'vinyl' ? 'Intro' : S.t === 'about' ? 'About' : S.t === 'list' ? 'Tracklist' : S.t === 'end' ? 'Contact' : S.t === 'sub' ? PJ[S.i].subs[S.j].t : 'Track ' + no(S.i);
-  const nxt = k => { const S = SP[k]; if (S.t === 'sub') return S.last ? S.coll : k + 1; if (S.t === 'coll') return MAIN[S.i + 1] != null ? MAIN[S.i + 1] : SP.length - 1; return Math.min(k + 1, SP.length - 1); };
+  const nxt = k => { const S = SP[k]; if (S.t === 'sub') return S.last ? S.coll : k + 1; if (S.t === 'coll' && S.q > 0) return MAIN[S.i + 1] != null ? MAIN[S.i + 1] : SP.length - 1; return Math.min(k + 1, SP.length - 1); };
   const prv = k => { const S = SP[k]; if (S.t === 'sub' && S.first) return S.coll; if ((S.t === 'proj' || S.t === 'coll') && S.q === 0 && S.i > 0) return MAIN[S.i - 1]; return Math.max(k - 1, 0); };
   // where a page's corner (and its outer edge) leads: [data attribute, small label, destination]
   function turnTo(side, k) {
@@ -96,6 +96,7 @@ TT.album = function (root, opt) {
     if (side === 'r') {
       if (k >= SP.length - 1) return ['data-home', 'Close', 'The cover'];
       const n = nxt(k), back = S.t === 'sub' && S.last;
+      if (S.q === 0 && (S.t === 'proj' || S.t === 'coll' || S.t === 'sub')) return ['data-next', 'Open', S.t === 'sub' ? PJ[S.i].subs[S.j].t : PJ[S.i].t];
       return [back ? `data-go="${n}"` : 'data-next', back ? 'Back to' : 'Next', back ? PJ[S.i].t : SHORT(SP[n])];
     }
     const n = prv(k);
@@ -517,9 +518,9 @@ TT.album = function (root, opt) {
   if (MH) { MH.remove(); MH = null; }
   SP.length = 0; SP.push({ t: 'vinyl' }, { t: 'about' }, { t: 'list' });
   PJ.forEach((x, i) => {
-    MAIN[i] = SP.length; const nsp = e => Math.ceil(e.pages.length / 2);
+    MAIN[i] = SP.length; const nsp = e => Math.ceil((e.pages.length + 2) / 2);   // + the two transition pages in front
     if (x.subs) {
-      const coll = SP.length; SP.push({ t: 'coll', i, q: 0 }); SUBS[i] = [];
+      SP.push({ t: 'coll', i, q: 0 }); const coll = SP.length; SP.push({ t: 'coll', i, q: 1 }); SUBS[i] = [];
       x.subs.forEach((e, j) => { SUBS[i].push(SP.length); for (let q = 0; q < nsp(e); q++) SP.push({ t: 'sub', i, j, q, first: q === 0, last: q === nsp(e) - 1, coll }); });
     } else for (let q = 0; q < nsp(x); q++) SP.push({ t: 'proj', i, q });
   });
@@ -530,14 +531,21 @@ TT.album = function (root, opt) {
   const cvr = (src, css) => { if (!src) return ''; const a = [].concat(src); return `<figure class="cvr${a.length > 1 ? ' two' : ''}" style="${css}">${a.map(s => `<img src="${u(s)}" alt="">`).join('')}</figure>`; };
   const divider = (e, no_) => `<div class="dvin"><p class="dvn">${no_}</p><p class="dvt">${esc(e.t)}</p></div>`;
   const chooser = (x, i) => `<div class="chs"><p class="lab">${esc(x.t)}</p><p class="ty" style="margin:.5cqw 0 1.2cqw">Choose a project to open it</p>${x.subs.map((e, j) => `<div class="ch" style="--acc:${e.c}"><span class="chn">${ROM[j]}</span>${cvr(e.cover, '') || '<span class="cvr nocov"></span>'}<div class="cht"><b>${esc(e.t)}</b><p>${esc(e.ty)}</p></div><button class="go snx" data-go="${SUBS[i][j]}">Open</button></div>`).join('')}</div>`;
-  // one spread of a project or sub-project: its pages run title, write-up …, then a colour divider if the count is odd
+  // a project's own closing page, when its pages end on a left page
+  const endPage = (e, S) => { const n = nxt(SP.indexOf(S)), N = SP[n];
+    return `<div class="endp"><p class="tk">End of ${S.t === 'sub' ? 'Track ' + no(S.i) + ' · ' + ROM[S.j] : 'Track ' + no(S.i)}</p><p class="endt">${esc(e.t)}</p>${N ? `<p class="endn"><span class="qk">${S.t === 'sub' ? 'Back to' : 'Up next'}</span>${esc(S.t === 'sub' ? PJ[S.i].t : N.t === 'end' ? 'Contact' : PJ[N.i] ? PJ[N.i].t : SHORT(N))}</p>` : ''}</div>`; };
+  // one spread of a project or sub-project. Its pages run: a colour transition spread (track number | title),
+  // then the title page and the write-up, then a closing page if the count is odd. A collection: transition, then title | chooser.
   function ent(S, a, b) {
     const i = S.i, x = PJ[i], e = S.t === 'sub' ? x.subs[S.j] : x, st = `--acc:${e.c || '#0fb0a8'};--dvc:${e.c || '#86c9d3'}`;
+    const tno = `${no(i)}${S.t === 'sub' ? ' · ' + ROM[S.j] : ''}`;
     const n = e.pages.length, mk = (idx, side, fo) => {
+      if (idx === 0) return page('l', `<div class="dvin dvl"><p class="dvn">Track ${tno}</p><p class="dvty">${esc(e.ty)}</p></div>`, fo, sky('left:8.6cqw;top:6cqw;width:30cqw;height:22cqw', 40 + i + (S.j || 0) * 7, 9, '#fff', 300, 220, true), 'dv');
+      if (idx === 1) return page('r', `<div class="dvin"><p class="dvn">${tno}</p><p class="dvt">${esc(e.t)}</p></div>`, fo, staff('left:3.6cqw;bottom:9cqw;width:calc(100% - 8cqw);height:3.4cqw', 31 + i + (S.j || 0), 520, '#fff'), 'dv');
       if (S.t === 'coll') return side === 'l' ? page('l', e.pages[0], fo, '', 'tp') : page('r', chooser(x, i), fo, '', 'rp');
-      if (idx >= n) return page(side, divider(e, `${no(i)}${S.t === 'sub' ? ' · ' + ROM[S.j] : ''}`), fo, staff('left:3.6cqw;bottom:9cqw;width:calc(100% - 8cqw);height:3.4cqw', 31 + i, 520, '#fff') + sky('right:4cqw;top:4cqw;width:20cqw;height:14cqw', 40 + i, 7, '#fff', 300, 190, true), 'dv');
-      const html = e.pages[idx].replace('data-go="@coll"', `data-go="${S.coll}"`);
-      return page(side, html, fo, '', idx === 0 ? 'tp' : side === 'l' ? 'cp' : 'rp');
+      if (idx - 2 >= n) return page(side, endPage(e, S), fo, '', 'cp');
+      const html = e.pages[idx - 2].replace('data-go="@coll"', `data-go="${S.coll}"`);
+      return page(side, html, fo, '', idx === 2 ? 'tp' : side === 'l' ? 'cp' : 'rp');
     };
     return `<div style="display:contents;${st}">${mk(2 * S.q, 'l', a)}${mk(2 * S.q + 1, 'r', b)}</div>`;
   }

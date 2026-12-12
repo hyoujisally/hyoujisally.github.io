@@ -705,3 +705,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 .al .ch .cvr.two img{object-fit:cover}
 .al .cht p{font-size:.78cqw}
 .al .pg>.staff{bottom:7.8cqw !important}
+
+/* transition spreads in front of every project: track number | title, on the project's colour */
+.al .dvin.dvl{left:8.6cqw}
+.al .dvl .dvn{font-size:1.6cqw;font-weight:300}
+.al .dvty{font-size:1cqw;margin-top:.5cqw;opacity:.85}
+/* a project's closing page when its pages end on the left */
+.al .endp{position:absolute;left:0;bottom:4cqw}
+.al .endp .tk{color:var(--acc)}
+.al .endt{font-size:1.9cqw;font-weight:200;line-height:1.15;margin-top:.4cqw;max-width:30cqw}
+.al .endn{margin-top:1.4cqw;font-size:.95cqw}
