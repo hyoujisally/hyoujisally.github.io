@@ -1,0 +1,707 @@
+/* ======================================================================
+   album.css: the portfolio as an early-2000s album package.
+   Cover (one full panel) → About → Tracklist → seven project spreads → Credits.
+   Every interior screen is one open booklet on a black desk: two white printed pages joined at a fold.
+   Helvetica Neue throughout, light and thin weights; teal #0fb0a8 accents; hairline (0.5px) rules.
+   The record's own motifs carry over: music staves, notes and the little stars with their labels.
+   Letters keep their natural spacing everywhere; nothing tracks, stretches or shifts on hover.
+   Printing is kept plain on purpose: flat white paper, one faint fold line, no glossy effects.
+   ====================================================================== */
+.al{--acc:#0fb0a8;--ink:#0b0b0b;--dim:rgba(0,0,0,.55);--faint:rgba(0,0,0,.22);--line:.5px;--tq:#86c9d3;
+  --sans:"Helvetica Neue",Helvetica,Arial,"Hiragino Sans","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  position:relative;width:100%;aspect-ratio:16/10;container-type:inline-size;overflow:hidden;outline:none;
+  color:var(--ink);
+  /* the backdrop is the inside of the cover: pale turquoise board with soft light */
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.55) 0 9cqw,rgba(255,255,255,0) 16cqw),radial-gradient(circle at 88% 82%,rgba(255,255,255,.5) 0 8cqw,rgba(255,255,255,0) 15cqw),radial-gradient(circle at 70% 8%,rgba(150,200,230,.35) 0 6cqw,rgba(150,200,230,0) 12cqw),#cfe9ec;font-family:var(--sans);font-weight:300;letter-spacing:0}
+.al *{box-sizing:border-box;margin:0;padding:0;letter-spacing:0 !important;font-family:var(--sans);font-weight:300}
+.al button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+.al img{display:block}
+.al .lab{font-size:.74cqw;color:var(--acc);text-transform:uppercase}
+.al .dim{color:var(--dim)}
+
+/* ---------- the booklet ---------- */
+.al .book{position:absolute;left:3cqw;right:3cqw;top:3.4cqw;bottom:3.4cqw;perspective:2600px}
+.al .bdrop{position:absolute;inset:0;background:#fff}
+.al .spread,.al .cover{position:absolute;inset:0}
+.al .pg{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:#fff}
+.al .pg.l{left:0}
+.al .pg.r{right:0}
+.al .pg.l::after,.al .pg.r::after{content:"";position:absolute;top:0;bottom:0;width:1.4cqw;pointer-events:none;z-index:4}
+.al .pg.l::after{right:0;background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.035))}
+.al .pg.r::after{left:0;background:linear-gradient(270deg,rgba(0,0,0,0),rgba(0,0,0,.03))}
+.al .pg.r::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:var(--line) solid rgba(0,0,0,.18);z-index:5}
+.al .in{position:absolute;inset:3.4cqw 3.6cqw 4.2cqw 3.6cqw}
+.al .pg.l .in{left:8.6cqw;right:4.4cqw}
+.al .pg.r .in{left:4.4cqw}
+.al .pg.tq{background:var(--tq);color:#fff}
+
+/* print details: folios, registration marks */
+.al .folio{position:absolute;bottom:1.5cqw;font-size:.72cqw;color:var(--dim);z-index:3}
+.al .pg.l .folio{right:4.4cqw} .al .pg.r .folio{left:4.4cqw}
+.al .pg.tq .folio{color:rgba(255,255,255,.85)}
+.al .folio b{color:var(--acc);margin-right:.6cqw}
+.al .pg.tq .folio b{color:#fff}
+.al .reg{position:absolute;width:1.2cqw;height:1.2cqw;z-index:3;opacity:.6}
+.al .reg::before{content:"";position:absolute;inset:.25cqw;border:var(--line) solid #000;border-radius:50%}
+.al .reg::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:var(--line) solid #000}
+.al .reg i{position:absolute;top:50%;left:0;right:0;border-top:var(--line) solid #000}
+
+/* the record's motifs: staves with notes, and the small star map with labels */
+.al .staff,.al .sky{position:absolute;overflow:visible;pointer-events:none;z-index:1}
+.al .staff line,.al .staff path,.al .sky line{vector-effect:non-scaling-stroke}
+.al .sky text{font-family:var(--sans);font-weight:300}
+
+/* CDs: a hairline marks the disc's edge and its hole, where the print fades out */
+.al .cdw{position:absolute;border-radius:50%;pointer-events:none;user-select:none}
+.al .cdw img{width:100%;height:100%}
+.al .cdw::before{content:"";position:absolute;inset:.6%;border-radius:50%;border:var(--line) solid rgba(0,0,0,.34)}
+.al .cdw::after{content:"";position:absolute;left:37.6%;top:37.6%;width:24.8%;height:24.8%;border-radius:50%;border:var(--line) solid rgba(0,0,0,.34)}
+.al .cdw.spin{animation:alSpin 14s linear infinite}
+.al .cdw.slow{animation-duration:22s}
+@keyframes alSpin{to{transform:rotate(360deg)}}
+
+/* turning the page on the page itself: a dog-eared corner with its label */
+.al .pturn{position:absolute;bottom:0;z-index:6;height:4.2cqw;display:flex;align-items:center;gap:.6cqw;font-size:.86cqw;padding:0 3.6cqw}
+.al .pg.r .pturn{right:0;flex-direction:row-reverse}
+.al .pg.l .pturn{left:0;padding-left:6.6cqw}
+.al .pturn .ear{position:absolute;bottom:0;width:2.4cqw;height:2.4cqw;transition:width .18s,height .18s}
+.al .pg.r .pturn .ear{right:0;background:linear-gradient(315deg,#7cc0ca 0 50%,rgba(0,0,0,.25) 50%,#f1f1f1 calc(50% + .5px) 100%)}
+.al .pg.l .pturn .ear{left:0;z-index:6;background:linear-gradient(45deg,#fff 0 50%,rgba(0,0,0,.25) 50%,#f1f1f1 calc(50% + .5px) 100%)}
+.al .pturn .ear::after{content:"";position:absolute;inset:0;border:0}
+.al .pturn:hover .ear,.al .pturn:focus-visible .ear{width:3.4cqw;height:3.4cqw}
+.al .pturn .ar{color:var(--acc)}
+.al .pturn:hover,.al .pturn:focus-visible{color:var(--acc);outline:none}
+.al .pg.tq .pturn{color:#fff} .al .pg.tq .pturn .ar{color:#fff}
+.al .pg.tq .pturn .ear{background:linear-gradient(315deg,#7cc0ca 0 50%,rgba(255,255,255,.6) 50%,#a9dbe2 calc(50% + .5px) 100%)}
+
+/* the gatefold doors used when the cover opens */
+.al .door{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;z-index:30;backface-visibility:hidden;transform-style:preserve-3d}
+.al .door.l{left:0;transform-origin:0 50%} .al .door.r{right:0;transform-origin:100% 50%}
+.al .door>.cover{position:absolute;top:0;bottom:0;width:200%;inset:auto;height:100%;cursor:default}
+.al .door.l>.cover{left:0} .al .door.r>.cover{left:-100%}
+.al .shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40}
+
+/* the turning leaf */
+.al .leaf{position:absolute;top:0;bottom:0;width:50%;z-index:30;transform-style:preserve-3d}
+.al .leaf.fw{right:0;transform-origin:0 50%} .al .leaf.bw{left:0;transform-origin:100% 50%}
+.al .leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.al .leaf .face>.pg{left:0;right:0;width:100%}
+.al .leaf .face.back{transform:rotateY(180deg)}
+.al .hold{position:absolute;top:0;bottom:0;width:50%;z-index:25}
+.al .hold>.pg{left:0;right:0;width:100%}
+.al .hold.l{left:0} .al .hold.r{right:0}
+
+/* ---------- chrome on the black desk (white type) ---------- */
+.al .hud{position:absolute;left:3cqw;right:3cqw;top:1.4cqw;height:2cqw;display:flex;align-items:center;gap:1.4cqw;font-size:.86cqw;z-index:50;color:#000}
+.al .hud .lab{color:var(--acc)}
+.al .hud .cat{color:rgba(0,0,0,.7)}
+.al .steps{display:flex;gap:.25cqw;align-items:center;margin-left:auto;position:relative}
+.al .steps button{position:relative;height:1.5cqw;min-width:1.5cqw;padding:0 .4cqw;font-size:.72cqw;color:rgba(0,0,0,.6);border:var(--line) solid transparent;font-variant-numeric:tabular-nums}
+.al .steps button:hover{color:var(--acc)}
+.al .steps button.on{color:#000;border-color:#000;background:#fff}
+.al .steps button.on::after{content:"";position:absolute;left:50%;bottom:-.55cqw;width:.3cqw;height:.3cqw;margin-left:-.15cqw;background:var(--acc)}
+.al .keys{position:absolute;right:3cqw;bottom:.95cqw;display:flex;gap:1.3cqw;align-items:center;font-size:.74cqw;z-index:50;color:#000}
+.al .k{display:inline-flex;align-items:center;justify-content:center;min-width:1.35cqw;height:1.35cqw;padding:0 .35cqw;margin-right:.35cqw;border:var(--line) solid currentColor;border-radius:.2cqw;font-size:.64cqw;transition:background-color .08s,color .08s,border-color .08s}
+.al .keys .k{color:#000;background:rgba(255,255,255,.6)}
+.al .k.hit{background:var(--acc);border-color:var(--acc);color:#fff}
+.al .hud .jp{display:none}
+.al.on-cover .hud .steps{visibility:hidden}
+
+/* ---------- interior typography ---------- */
+.al .tk{font-size:.78cqw;color:var(--acc)}
+.al .ttl{font-size:3.2cqw;line-height:1.04;margin:.5cqw 0 .6cqw;font-weight:200}
+.al .ttl.big{font-size:4.4cqw}
+.al .ty{font-size:1.05cqw;color:var(--dim)}
+.al .lead{font-size:1.1cqw;line-height:1.55}
+.al .body{font-size:.86cqw;line-height:1.6}
+.al .body p+p{margin-top:.6cqw}
+.al .facts{display:grid;grid-template-columns:6.6cqw 1fr;gap:.45cqw 1cqw;font-size:.8cqw;line-height:1.45;border-top:var(--line) solid var(--faint);padding-top:.9cqw}
+.al .facts dt{color:var(--acc)}
+.al .cap{font-size:.72cqw;color:var(--dim);margin-top:.45cqw;line-height:1.4}
+.al .fig{position:absolute;display:flex;flex-direction:column}
+.al .fig img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left top}
+.al .fig.crop img{object-fit:cover;object-position:center;background:#eee}
+.al .cols{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+.al .cols h4{font-size:.86cqw;color:var(--acc);margin-bottom:.4cqw}
+.al .cols p{font-size:.8cqw;line-height:1.62}
+.al .mark{font-size:9cqw;line-height:.8;color:rgba(0,0,0,.06);position:absolute;font-weight:100}
+.al .go{display:inline-flex;align-items:center;gap:.6cqw;font-size:.9cqw;border:var(--line) solid #000;background:#fff;padding:.45cqw .9cqw .45cqw 1.5cqw;position:relative}
+.al .go::before{content:"▸";position:absolute;left:.5cqw;color:var(--acc)}
+.al .go:hover{color:var(--acc);border-color:var(--acc)}
+
+/* the turquoise page: the name repeated, white, toward the bottom left */
+.al .rep{position:absolute;left:3.6cqw;bottom:4.4cqw;right:2cqw;color:#fff}
+.al .rep p{font-size:4.3cqw;line-height:1.04;font-weight:100;white-space:nowrap}
+
+/* ---------- tracklist ---------- */
+.al .tracks{position:relative;margin-top:1.6cqw}
+.al .trk{position:relative;display:flex;align-items:center;width:100%;gap:1.2cqw;height:3.3cqw;padding:0 .8cqw 0 2.2cqw;border-bottom:var(--line) solid var(--faint);font-size:1.15cqw;transition:color .12s,background-color .12s}
+.al .trk:first-child{border-top:var(--line) solid var(--faint)}
+.al .trk .n{font-size:.8cqw;color:var(--acc);width:1.6cqw;font-variant-numeric:tabular-nums}
+.al .trk>span:nth-child(2){white-space:nowrap}
+.al .trk .ty2{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.76cqw;color:var(--dim);white-space:nowrap}
+.al .trk.on{background:rgba(15,176,168,.08);color:var(--acc)}
+.al .trk.on .ty2{color:var(--acc)}
+.al .cursor{position:absolute;left:.4cqw;top:0;height:3.3cqw;display:flex;align-items:center;color:var(--acc);font-size:1cqw;pointer-events:none;transition:transform .18s cubic-bezier(.3,.7,.2,1)}
+.al .cursor span{animation:alBlink 1.1s steps(2) infinite}
+.al .pv{position:absolute;inset:0}
+.al .pv .big{font-size:9cqw;line-height:.8;color:rgba(0,0,0,.07);position:absolute;right:0;bottom:4cqw;font-variant-numeric:tabular-nums;font-weight:100}
+.al .pv .cdw{transition:opacity .25s}
+
+/* ---------- photo grid (creatives) ---------- */
+.al .grid{position:absolute;display:grid;gap:.6cqw}
+.al .grid .fig{position:relative}
+
+@media (prefers-reduced-motion:reduce){.al *{animation:none !important;transition:none !important}}
+
+/* song pop-ups, as on the earlier portfolio: a dot, a hairline, and a small card */
+.al .popzone{position:absolute;pointer-events:none;z-index:3}
+.al .pop{position:absolute;display:flex;align-items:flex-start;gap:0;animation:alPop 5.6s ease-in-out forwards}
+.al .pop .pd{width:.42cqw;height:.42cqw;border-radius:50%;background:#000;margin-top:.15cqw}
+.al .pop .pl{width:2.2cqw;height:var(--line);background:#000;margin-top:.36cqw}
+.al .pop .pc{background:#fff;border:var(--line) solid #000;padding:.35cqw .6cqw .4cqw;min-width:9cqw}
+.al .pop .pc b{display:block;font-weight:300;font-size:.82cqw;white-space:nowrap}
+.al .pop .pc small{display:block;font-size:.58cqw;color:var(--dim);white-space:nowrap;margin-top:.1cqw}
+.al .pop .wv{display:flex;align-items:center;gap:.08cqw;height:.9cqw;margin-top:.25cqw}
+.al .pop .wv i{width:.1cqw;background:var(--acc)}
+.al .pop .cam{color:var(--acc);margin-right:.35cqw}
+@keyframes alPop{0%{opacity:0;transform:translateY(.4cqw)}10%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+
+/* the tracklist's right page at rest: light grey, stars and song pop-ups until a track is hovered */
+.al .pg.idle{background:#ececec}
+.al .pg.idle .pturn .ear{background:linear-gradient(315deg,#7cc0ca 0 50%,rgba(0,0,0,.25) 50%,#dcdcdc calc(50% + .5px) 100%)}
+.al .sky.tw{animation:alTw 5s ease-in-out infinite alternate}
+@keyframes alTw{from{opacity:.55}to{opacity:1}}
+
+/* ======================================================================
+   the cover: the whole screen. White on the left, turquoise with bokeh on the right,
+   a hairline down the middle where it opens.
+   ====================================================================== */
+.al>.cover{position:absolute;inset:0;z-index:60;background:#fff;overflow:hidden;cursor:pointer}
+.al .cright{position:absolute;left:50%;top:0;right:0;bottom:0;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 30% 30%,#8ccbd3,rgba(140,203,211,0) 70%),radial-gradient(ellipse 60% 70% at 80% 80%,#82bdd3,rgba(130,189,211,0) 70%),#7cc0ca}
+.al .bk{position:absolute;border-radius:50%;filter:blur(2.4cqw)}
+.al .cline{position:absolute;left:50%;top:0;bottom:0;border-left:var(--line) solid rgba(0,0,0,.45);z-index:6}
+.al .ctiles{position:absolute;left:0;top:0;width:50%;height:100%;z-index:2}
+.al .ct{position:absolute;overflow:hidden;border-radius:.45cqw}
+.al .ct img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.al .ct.teal{background:#0fb0a8} .al .ct.teal img{mix-blend-mode:luminosity;opacity:.82}
+.al .ct.blue{background:#5f8fc0} .al .ct.blue img{mix-blend-mode:luminosity;opacity:.8}
+.al .ct.silver{background:#c9d0d6} .al .ct.silver img{mix-blend-mode:multiply;filter:grayscale(1)}
+.al .ct.mono img{filter:grayscale(1) contrast(1.05)}
+.al .ct .drift{width:130%;height:130%;left:-15%;top:-15%;animation:alDrift 26s ease-in-out infinite alternate}
+@keyframes alDrift{from{transform:translate(-6%,-4%)}to{transform:translate(6%,4%)}}
+.al .cname{position:absolute;left:4cqw;bottom:9.2cqw;width:41cqw;z-index:4;overflow:visible}
+.al .cname circle{fill:#000}
+.al .csub{position:absolute;left:4cqw;bottom:5.8cqw;font-size:1.65cqw;font-weight:200;z-index:4}
+.al .cpack3{position:absolute;left:61cqw;top:8.4cqw;width:44cqw;height:44cqw;z-index:3;filter:drop-shadow(0 .9cqw 1.4cqw rgba(20,40,70,.28))}
+.al .cpack{position:absolute;inset:0;animation:alSpin 40s linear infinite}
+
+@keyframes alTilt{0%,100%{transform:perspective(1800px) rotateY(0deg) rotateX(0deg) rotate(0deg)}35%{transform:perspective(1800px) rotateY(-12deg) rotateX(3deg) rotate(-3deg)}70%{transform:perspective(1800px) rotateY(7deg) rotateX(-2deg) rotate(2deg)}}
+.al .cpack .cdw{inset:0;width:100%;height:100%}
+/* a white back behind the silver disc, with the hole left open, so the turquoise doesn't show through it */
+.al .cdw.back{background:radial-gradient(circle closest-side,rgba(255,255,255,0) 0 24.6%,#fff 25% 99.4%,rgba(255,255,255,0) 100%)}
+.al .cstars{position:absolute;left:52cqw;top:3cqw;width:20cqw;height:14cqw;z-index:4}
+.al .parrow{position:absolute;left:52.6cqw;top:28.6cqw;z-index:7;display:flex;align-items:center;gap:.6cqw;cursor:pointer;background:none;border:0;padding:1cqw 0}
+.al .parrow i{display:block;border-radius:50%;animation:alMarch 1.6s ease-in-out infinite}
+.al .parrow .tip{width:0;height:0;border-top:.8cqw solid transparent;border-bottom:.8cqw solid transparent;border-left:1.2cqw solid #fff;margin-left:.2cqw;animation:alNudge 1.6s ease-in-out infinite}
+@keyframes alMarch{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes alNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(.5cqw)}}
+.al .door{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;z-index:70;backface-visibility:hidden}
+.al .door.l{left:0;transform-origin:0 50%} .al .door.r{right:0;transform-origin:100% 50%}
+.al .door>.cover{position:absolute;top:0;bottom:0;width:200%;height:100%;inset:auto;cursor:default}
+.al .door.l>.cover{left:0} .al .door.r>.cover{left:-100%}
+
+/* the navigation strip down the outer edge of every left page */
+.al .sliver{position:absolute;left:0;top:0;bottom:0;width:5.2cqw;background:#e2f2f4;border-right:var(--line) solid rgba(0,0,0,.18);z-index:5;
+  display:flex;flex-direction:column;align-items:stretch;padding:3.2cqw 0 5cqw;gap:.15cqw}
+.al .sliver .sl{font-size:.66cqw;color:var(--acc);text-transform:uppercase;padding:0 0 .7cqw 1cqw}
+.al .sliver button{position:relative;font-size:.78cqw;padding:.32cqw 0 .32cqw 1.5cqw;color:rgba(0,0,0,.62);font-variant-numeric:tabular-nums}
+.al .sliver button::before{content:"▸";position:absolute;left:.55cqw;color:var(--acc);opacity:0}
+.al .sliver button:hover{color:var(--acc)} .al .sliver button:hover::before{opacity:.6}
+.al .sliver button.on{color:#000;background:#fff}
+.al .sliver button.on::before{opacity:1}
+.al .pg.l>.staff{left:8.6cqw !important;width:calc(100% - 13cqw) !important}
+.al .door>.cover{background:#fff;overflow:hidden}
+.al .door .cpack{animation:none}
+
+/* sunlight on the cover's white half */
+.al .sun{position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden;z-index:3;pointer-events:none}
+.al .sun .sb{position:absolute;border-radius:50%;filter:blur(.5cqw);mix-blend-mode:screen;animation:alSun 22s ease-in-out infinite alternate}
+.al .sun .sweep{position:absolute;top:-10%;bottom:-10%;width:22cqw;left:-25cqw;background:linear-gradient(100deg,rgba(255,244,210,0),rgba(255,244,210,.22),rgba(255,255,255,0));mix-blend-mode:screen;animation:alSweep 18s ease-in-out infinite}
+@keyframes alSun{0%{transform:translate(0,0);opacity:.35}50%{opacity:.9}100%{transform:translate(7cqw,-1.5cqw);opacity:.45}}
+@keyframes alSweep{0%{transform:translateX(0)}100%{transform:translateX(80cqw)}}
+.al .ct video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* white sparkles and twinkling stars on the turquoise half */
+.al .spk{position:absolute;z-index:4;animation:alSpark 4s ease-in-out infinite}
+@keyframes alSpark{0%,100%{transform:scale(.55);opacity:.35}50%{transform:scale(1);opacity:1}}
+.al .sky.tw2{animation-delay:-2s} .al .sky.tw3{animation-delay:-3.5s}
+
+/* every star and point blinks now and then */
+.al .sky .st{animation:alWink 8s infinite}
+@keyframes alWink{0%,88%,100%{opacity:1}91%{opacity:.08}94%{opacity:.85}96%{opacity:.2}}
+.al .pop .pd{animation:alWink 4s infinite}
+/* the leader of a song pop-up: two strokes with a bend, drawn in */
+.al .pop{display:block}
+.al .pop .pl{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
+.al .pop .pl path{fill:none;stroke:#000;stroke-width:.6;stroke-dasharray:1;stroke-dashoffset:1;animation:alDraw .7s ease-out forwards}
+.al .pop .pd{position:absolute;left:-.21cqw;top:-.21cqw;margin:0}
+.al .pop .pc{position:absolute;white-space:nowrap}
+@keyframes alDraw{to{stroke-dashoffset:0}}
+.al .cdz{position:absolute;left:50%;top:0;right:0;bottom:0;z-index:5}
+.al .cdz .pop .pl path{stroke:#fff;stroke-width:.8}
+.al .cdz .pop .pd{background:#fff}
+/* nav strip: a gap before the tracks; key tips stacked at its foot */
+.al .sliver button.first{margin-top:1.1cqw}
+.al .keys2{margin-top:auto;display:flex;flex-direction:column;gap:.55cqw;padding:0 .45cqw 0 .7cqw;font-size:.6cqw;color:rgba(0,0,0,.6)}
+.al .keys2>span{display:flex;align-items:center;flex-wrap:wrap;gap:.15cqw}
+.al .keys2 .k{min-width:1.05cqw;height:1.05cqw;font-size:.52cqw;margin-right:.1cqw;background:#fff}
+.al .sliver{padding-bottom:5.2cqw}
+
+.al .pg{box-shadow:0 0 0 .5px rgba(0,0,0,.14)}
+.al .popzone{overflow:hidden}
+.al .keys2{gap:.7cqw}
+.al .keys2>span{flex-direction:column;align-items:flex-start;gap:.2cqw}
+.al .keys2>span>.k{display:inline-flex}
+.al .keys2>span{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:.15cqw;row-gap:.2cqw}
+.al .keys2>span>:last-child{grid-column:1/-1}
+.al .keys2 em{font-style:normal;grid-column:1/-1}
+.al .trk{gap:2.2cqw}
+.al .trk .n{flex:none}
+.al .trk>span:nth-child(2){flex:none}
+
+/* the background of the turquoise half is now the light blue CD itself, huge and turning very slowly */
+.al .cright{background:#d6e5f6}
+.al .bgcd{position:absolute;left:50%;top:50%;width:78cqw;height:78cqw;margin:-39cqw 0 0 -39cqw;animation:alSpin 160s linear infinite}
+.al .bgcd img{width:100%;height:100%}
+.al .bgsheen{position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 30% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 70%),linear-gradient(160deg,rgba(255,255,255,.12),rgba(60,100,160,.10))}
+/* a fixed light over each turning CD: a soft highlight, a faint prism sweep, the print easing off toward the rim */
+.al .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.32),rgba(255,255,255,0) 34%),
+    conic-gradient(from 210deg at 50% 50%,rgba(255,255,255,0) 0deg,rgba(185,215,255,.14) 35deg,rgba(255,255,255,.2) 60deg,rgba(255,215,235,.1) 85deg,rgba(255,255,255,0) 120deg,rgba(255,255,255,0) 180deg,rgba(200,240,230,.12) 215deg,rgba(255,255,255,.18) 240deg,rgba(255,255,255,0) 280deg),
+    radial-gradient(circle closest-side,rgba(0,0,0,0) 60%,rgba(255,255,255,.2) 90%,rgba(90,100,120,.22) 98.5%,rgba(0,0,0,0) 100%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 0 24.6%,#000 25%);mask:radial-gradient(circle closest-side,transparent 0 24.6%,#000 25%)}
+.al .cd3{position:absolute;filter:drop-shadow(0 .7cqw 1.1cqw rgba(20,40,70,.22))}
+/* pixel tiles: sharp corners, small ones read as stray pixels */
+.al .ct{border-radius:0}
+.al .ct.px img,.al .ct.px video{image-rendering:pixelated}
+
+/* the name in thin Helvetica, as before */
+.al .cname2{position:absolute;left:4cqw;bottom:8.8cqw;font-size:5.8cqw;line-height:.98;font-weight:100;white-space:nowrap;z-index:4}
+/* the blue CD lies back at an angle, like the record on the turntable, turning in its own plane */
+.al .bgtilt{position:absolute;left:50%;top:50%;width:92cqw;height:92cqw;margin:-46cqw 0 0 -42cqw;transform:perspective(1600px) rotateX(54deg) rotateZ(-16deg);transform-style:preserve-3d;
+  filter:drop-shadow(0 1.6cqw 2cqw rgba(40,70,120,.22))}
+.al .bgtilt .bgcd{left:0;top:0;width:100%;height:100%;margin:0;animation:alSpin 70s linear infinite}
+.al .cright{background:linear-gradient(170deg,#eaf1fa,#d3e2f3 60%,#c7d9ee)}
+
+/* the blue CD at exactly the record's angle on the paper-bleed turntable: same stage, same perspective, same tilt */
+.al .bgscene{position:absolute;left:-33cqw;top:-1cqw;width:112cqw;height:80cqw;perspective:118cqw;perspective-origin:40% 10%;transform-origin:54.5cqw 31.9cqw;transform:translate(4cqw,-1cqw) scale(.8)}
+.al .bgdeck{position:absolute;left:-4.4cqw;top:-27.5cqw;width:118cqw;height:118cqw;transform-style:preserve-3d;transform:rotateZ(-7deg) rotateX(70deg) rotateZ(-10deg)}
+.al .bgdeck .bgcd{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:alSpin 70s linear infinite}
+.al .parrow .tip{border-left-color:#1e3e69}
+
+/* the silver CD (the faded print from the CD board) as the cover's background disc: its light side faces up-left,
+   and the background darkens toward the far side so the tilt reads in depth */
+.al .cright{background:linear-gradient(165deg,#f3f5f7 0%,#e4e8ec 45%,#cdd3da 100%)}
+.al .bgdeck{filter:drop-shadow(0 2cqw 2.4cqw rgba(40,50,70,.25))}
+.al .bgsheen{background:radial-gradient(ellipse 55% 40% at 35% 45%,rgba(255,255,255,.4),rgba(255,255,255,0) 70%),linear-gradient(180deg,rgba(255,255,255,0) 40%,rgba(80,90,110,.12))}
+
+/* song pop-ups on the silver CD: dark leaders on the light disc */
+.al .cdz .pop .pl path{stroke:#000;stroke-width:.6}
+.al .cdz .pop .pd{background:#000}
+.al .probe{position:absolute;width:0;height:0}
+
+/* faint turquoise and blue squares and rounds behind the tiles */
+.al .ghosts{position:absolute;left:0;top:0;width:50%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.al .ghosts i{position:absolute}
+.al .ghosts i.rd{border-radius:50%}
+/* the cover sits a little inside the screen, with a black outline; every page has the same outline */
+.al>.cover{inset:1.6cqw 1.8cqw;box-shadow:0 0 0 1px #000}
+.al .door{top:1.6cqw;bottom:1.6cqw;width:calc(50% - 1.8cqw)}
+.al .door.l{left:1.8cqw} .al .door.r{right:1.8cqw}
+.al .door>.cover{box-shadow:none}
+.al .pg{box-shadow:0 0 0 1px #000}
+.al .leaf .face>.pg,.al .hold>.pg{box-shadow:0 0 0 1px #000}
+.al.on-cover .bdrop .cright{visibility:hidden}
+
+.al .ghosts i{border-radius:.6cqw}
+/* black around the cover, and around the open album's inner cover */
+.al{background:#000}
+.al .bdrop{inset:1.6cqw 1.8cqw;box-shadow:0 0 0 1px #000;overflow:hidden}
+.al .bdrop .cright{left:50%}
+/* the CD fills the whole right page, still at the turntable angle */
+.al .bgscene{transform-origin:54.5cqw 31.9cqw;transform:translate(2cqw,-1.5cqw) scale(1.14)}
+
+/* black all around: the cover and the open booklet sit inside a black surround */
+.al{background:#000}
+.al>.cover{box-shadow:none}
+.al .bdrop{inset:1.6cqw 1.8cqw;overflow:hidden}
+.al .book{left:4.2cqw;right:4.2cqw;top:4cqw;bottom:4cqw}
+.al .pg,.al .leaf .face>.pg,.al .hold>.pg{box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+.al .ghosts i{border-radius:.5cqw}
+/* the angled CD fills the whole right half */
+.al .bgscene{transform-origin:54.5cqw 31.9cqw;transform:translate(3cqw,9cqw) scale(1.06)}
+
+/* nothing from the left half crosses the middle line */
+.al .ctiles{overflow:hidden}
+
+/* final: plain black behind the cover and behind every open page */
+.al,.al .bdrop{background:#000}
+.al .bdrop{inset:0}
+.al .pg.r .pturn .ear,.al .pg.tq .pturn .ear,.al .pg.idle .pturn .ear{background:linear-gradient(315deg,#000 0 50%,rgba(0,0,0,.25) 50%,#ececec calc(50% + .5px) 100%)}
+.al .pg.l .pturn .ear{background:linear-gradient(45deg,#000 0 50%,rgba(0,0,0,.25) 50%,#ececec calc(50% + .5px) 100%)}
+.al .bgscene{transform-origin:54.5cqw 31.9cqw;transform:translate(-2cqw,-3cqw) scale(1.4)}
+
+/* the CD at its earlier size, its rings carried further out so it fills the half */
+.al .bgcd img{position:absolute;left:-35%;top:-35%;width:170%;height:170%}
+.al .bgscene{transform-origin:54.5cqw 31.9cqw;transform:translate(4cqw,-1cqw) scale(.8)}
+/* once open: the inside of the cover lies under the booklet, edge to edge, white left and the CD right */
+.al .bdrop{inset:0;background:linear-gradient(90deg,#fff 50%,#000 50%)}
+.al .bdrop .cright{left:50%}
+.al.on-cover .bdrop{visibility:hidden}
+/* cover halves turn like pages */
+.al .door{position:absolute;top:1.6cqw;bottom:1.6cqw;width:calc(50% - 1.8cqw);overflow:visible;z-index:70;transform-style:preserve-3d;backface-visibility:visible}
+.al .door.l{left:1.8cqw;transform-origin:0 50%} .al .door.r{right:1.8cqw;left:auto;transform-origin:100% 50%}
+.al .dface{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.al .dface.back{transform:rotateY(180deg);background:#fff}
+.al .door.r .dface.back .cright{left:0;width:100%}
+.al .dface>.cover{position:absolute;top:0;bottom:0;width:200%;height:100%;inset:auto;cursor:default;box-shadow:none}
+.al .door.l .dface>.cover{left:0} .al .door.r .dface>.cover{left:-100%}
+/* folded corners show whatever lies under the page */
+.al .pg.r .pturn .ear,.al .pg.tq .pturn .ear,.al .pg.idle .pturn .ear{background:linear-gradient(315deg,transparent 0 50%,rgba(0,0,0,.3) 50%,#ececec calc(50% + .5px) 100%)}
+.al .pg.l .pturn .ear{background:linear-gradient(45deg,transparent 0 50%,rgba(0,0,0,.3) 50%,#ececec calc(50% + .5px) 100%)}
+.al .dface>.cover{background:#fff;overflow:hidden}
+
+/* the cover fills the whole screen: no black margin around it */
+.al>.cover{inset:0}
+.al .door{top:0;bottom:0;width:50%}
+.al .door.l{left:0} .al .door.r{right:0}
+
+/* ---------- the flip version: the title page is the front cover on the right; the left is black until it turns over ---------- */
+.al.flip>.cover{left:50%;right:0;top:0;bottom:0;overflow:hidden;background:#fff}
+.al.flip .cover .ghosts,.al.flip .cover .ctiles{width:100%}
+.al.flip .spine{position:absolute;left:0;top:0;bottom:0;width:1.1cqw;z-index:6;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,.16),rgba(0,0,0,.04) 35%,rgba(255,255,255,0) 100%);border-left:var(--line) solid rgba(0,0,0,.5)}
+.al.flip .bdrop,.al.flip.on-cover .bdrop{visibility:visible;background:linear-gradient(90deg,#fff 50%,#000 50%)}
+.al.flip.lblack .bdrop{background:#000}
+.al.flip.on-cover .bdrop .cright{visibility:visible}
+.al.flip.on-cover .book{visibility:hidden}
+.al.flip .book.nol .pg.l{visibility:hidden}
+.al .cleaf{position:absolute;left:50%;top:0;bottom:0;width:50%;z-index:70;transform-origin:0 50%;transform-style:preserve-3d}
+.al .cleaf .dface>.cover{left:0;width:100%;inset:0;overflow:hidden;background:#fff}
+.al .cleaf .dface.back{background:#fff}
+.al .cleaf .bpg{position:absolute;left:4.2cqw;top:4cqw;bottom:4cqw;right:0}
+.al .cleaf .bpg>.pg{left:0;right:0;width:100%;box-shadow:0 0 0 .5px rgba(0,0,0,.2)}
+
+/* ---------- liner notes: an insert that slides up over the facing page ---------- */
+.al .notesb{position:absolute;right:4.4cqw;top:1.7cqw;z-index:6;font-size:.78cqw;padding:.35cqw .8cqw .35cqw 1.4cqw}
+.al .notes{position:absolute;inset:0;z-index:9;background:#fff;display:flex;flex-direction:column;border-top:var(--line) solid rgba(0,0,0,.25)}
+.al .pg.l .notes{left:5.2cqw}
+.al .notes .nhd{flex:none;position:relative;padding:2cqw 4cqw 1cqw 3.6cqw;border-bottom:var(--line) solid rgba(0,0,0,.22)}
+.al .notes .ntl{font-size:1.7cqw;font-weight:200;margin-top:.3cqw;max-width:30cqw;line-height:1.1}
+.al .notes .nx{position:absolute;right:3.6cqw;top:2cqw;font-size:.78cqw;display:flex;align-items:center;gap:.5cqw}
+.al .notes .nx:hover{color:var(--acc)}
+.al .notes .nx .k{margin:0}
+.al .notes .nbd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1.4cqw 3.6cqw 3cqw;font-size:.84cqw;line-height:1.62;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.35) transparent}
+.al .notes .nbd>*+*{margin-top:.8cqw}
+.al .notes .nlede{font-size:1.02cqw;line-height:1.5}
+.al .notes .facts{margin-top:1.2cqw}
+.al .notes .nh4{font-size:1.15cqw;font-weight:300;margin-top:2cqw;padding-top:.9cqw;border-top:var(--line) solid rgba(0,0,0,.22)}
+.al .notes .nsub{font-size:.9cqw;color:var(--acc);font-weight:300;margin-top:1.3cqw}
+.al .notes .nk{font-size:.74cqw;color:var(--acc);text-transform:uppercase;margin-top:1cqw}
+.al .notes .nl ul{list-style:none;margin-top:.25cqw}
+.al .notes .nl li{position:relative;padding-left:1cqw}
+.al .notes .nl li::before{content:"";position:absolute;left:0;top:.75em;width:.45cqw;border-top:var(--line) solid #000}
+.al .notes .nfig{margin-top:1cqw}
+.al .notes .nfig img{width:100%;height:auto;border:var(--line) solid rgba(0,0,0,.15)}
+.al .notes .ngrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4cqw}
+.al .notes .ngrid img{width:100%;aspect-ratio:1;object-fit:cover}
+.al .notes .nlink{color:var(--acc);text-decoration:none;border-bottom:var(--line) solid var(--acc)}
+.al .notes .nend{margin-top:2.4cqw;font-size:.72cqw;color:var(--dim);text-align:center}
+
+/* memory orbs */
+.al .orbs{display:grid;gap:.9cqw .6cqw}
+.al .orbs.o6{grid-template-columns:repeat(6,1fr)}
+.al .orbs.o5{grid-template-columns:repeat(5,1fr)}
+.al .orb{display:flex;flex-direction:column;align-items:center;gap:.35cqw}
+.al .orb img{width:100%;max-width:4.6cqw;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
+.al .orb figcaption{display:flex;flex-direction:column;align-items:center;font-size:.6cqw;line-height:1.35;color:var(--dim);text-align:center}
+.al .orb figcaption i{display:inline-block;width:.42cqw;height:.42cqw;border-radius:50%;margin-right:.25cqw;vertical-align:middle}
+.al .orbrow .orb img{max-width:3.6cqw}
+.al .orbrow .cap{margin-top:.5cqw}
+
+/* ---------- project spreads: the title page (left) and the write-up page (right) ---------- */
+.al .pg.tp .in{display:flex;flex-direction:column}
+.al .tpos{display:flex;flex-direction:column;flex:1;min-height:0}
+.al .tpos.v0{justify-content:flex-start}
+.al .tpos.v1{justify-content:flex-end;padding-top:4cqw}
+.al .tpos.v2{justify-content:center}
+.al .tpos .ttl{max-width:34cqw}
+.al .tpos .lead{max-width:34cqw;font-size:1.02cqw}
+.al .tlist{list-style:none;margin-top:1.2cqw;font-size:.9cqw;line-height:1.85}
+.al .tlist .tk{display:inline-block;width:2cqw}
+.al .bign{position:absolute;font-size:11cqw;font-weight:100;line-height:.8;color:rgba(0,0,0,.07);pointer-events:none;z-index:0;font-variant-numeric:tabular-nums}
+.al .bign.v0{right:3.4cqw;bottom:10cqw}
+.al .bign.v1{right:3.4cqw;top:7.4cqw}
+.al .bign.v2{right:3.4cqw;top:3.4cqw}
+.al .pg.rp .in{top:3cqw}
+.al .rpage{display:flex;flex-direction:column;gap:1.05cqw;height:100%}
+.al .frow{display:grid;gap:.6cqw;flex:none;min-height:0}
+.al .frow figure{display:flex;flex-direction:column;min-width:0;min-height:0}
+.al .frow img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:left top}
+.al .frow.crop img{object-fit:cover;object-position:center}
+.al .frow figcaption{flex:none;font-size:.62cqw;color:var(--dim);margin-top:.3cqw;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.al .rcols{display:grid;grid-template-columns:1fr 1fr;gap:.9cqw 1.8cqw}
+.al .rcols.one{grid-template-columns:1fr}
+.al .rcols h4{font-size:.8cqw;color:var(--acc);font-weight:300;margin-bottom:.25cqw}
+.al .rcols p,.al .rp{font-size:.76cqw;line-height:1.55}
+.al .rsub{font-size:.95cqw;display:flex;gap:.8cqw;align-items:baseline;border-top:var(--line) solid rgba(0,0,0,.2);padding-top:.55cqw}
+.al .rsub span{color:var(--acc);font-size:.78cqw;min-width:1.6cqw}
+.al .rsub:first-child{border-top:0;padding-top:0}
+.al .rlink{align-self:flex-start;font-size:.76cqw;color:#000;text-decoration:none;border-bottom:var(--line) solid rgba(0,0,0,.45);padding-bottom:.1cqw;display:inline-flex;gap:.4cqw;margin-top:-.4cqw}
+.al .rlink span{color:var(--acc)}
+.al .rlink:hover{color:var(--acc);border-color:var(--acc)}
+.al .rquote{font-size:1.9cqw;font-weight:200;line-height:1.2;max-width:34cqw;margin-bottom:.8cqw}
+.al .rquote small{display:block;font-size:.72cqw;color:var(--dim);margin-top:.6cqw;font-weight:300}
+.al .glow{display:flex;gap:1.6cqw;font-size:.74cqw;color:var(--dim);margin:-.2cqw 0 .8cqw}
+.al .glow i{display:inline-block;width:.7cqw;height:.7cqw;border-radius:50%;margin-right:.45cqw;vertical-align:-.05cqw}
+.al .rorbs{gap:.4cqw}
+.al .rorbs .orb img{max-width:3cqw}
+.al .rorbs figcaption{font-size:.55cqw}
+.al .frow img{object-position:center top}
+.al .frow.one img,.al .frow:has(figure:only-child) img{object-position:left top}
+.al .rpage.big{gap:1.5cqw}
+.al .rpage.big .rcols{gap:1.5cqw 2cqw}
+.al .rpage.big .rcols h4{font-size:.92cqw}
+.al .rpage.big .rcols p{font-size:.9cqw;line-height:1.6}
+.al .rpage.big .rquote{font-size:2.3cqw;margin-top:1cqw}
+
+/* ---------- glossary: underlined terms and the shared definition bubble ---------- */
+.al .gl{cursor:help;text-decoration:underline dotted var(--acc);text-decoration-thickness:1px;text-underline-offset:.22em;outline:none}
+.al .gl:hover,.al .gl:focus-visible{color:var(--acc)}
+.al .gltip{position:absolute;z-index:40;width:max-content;max-width:23cqw;padding:.75cqw .95cqw .8cqw;background:#0b0b0b;color:#fff;font-size:.86cqw;line-height:1.5;pointer-events:none;box-shadow:0 .5cqw 1.8cqw rgba(0,0,0,.28)}
+.al .gltip[hidden]{display:none}
+.al .gltip b{display:block;margin-bottom:.3cqw;font-size:.68cqw;font-weight:300;color:var(--tq);text-transform:uppercase}
+@media print{.al .gltip{display:none}.al .gl{text-decoration:none}}
+
+/* ---------- cover tiles: varied opacity and cloudiness, slightly rounder corners ---------- */
+.al .ct{border-radius:.55cqw;opacity:var(--o,1)}
+.al .ct.px{border-radius:.3cqw}
+.al .ct img,.al .ct video{filter:blur(var(--b,0cqw));transform:scale(1.06)}   /* scale hides the soft edge a blur leaves */
+.al .ct::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at var(--hx,50%) var(--hy,40%),rgba(236,248,250,var(--h,0)),rgba(236,248,250,0) 78%)}
+.al .ghosts i{border-radius:.9cqw}
+.al .ghosts i.rd{border-radius:50%}
+
+/* ======================================================================
+   v2: full-bleed pages, no divider, white inside cover, creasing on turns,
+   vinyl spread, project layouts with covers, sub-project colours
+   ====================================================================== */
+html,body{background:#fff}
+.al{width:min(100vw,160vh);height:100vh;aspect-ratio:auto;margin:0 auto;background:#fff}
+.al .book{inset:0}
+.al .pg{width:50%;background:#fff}
+/* no divider line anywhere */
+.al .pg.l::after,.al .pg.r::after,.al .pg.r::before,.al .spine,.al .cline{display:none}
+.al .sliver{border-right:0}
+.al.flip .bdrop,.al.flip.on-cover .bdrop,.al.flip.lblack .bdrop{background:#fff}
+.al .cleaf .bpg{inset:0}
+.al .cleaf .bpg>.pg{box-shadow:none}
+.al .cleaf .dface.back{background:#fff}
+/* the crease: the fold darkens into a pressed line while a page turns */
+.al .crease{position:absolute;top:0;bottom:0;left:calc(50% - 4cqw);width:8cqw;z-index:80;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.07) 30%,rgba(0,0,0,.3) 49.2%,rgba(255,255,255,.7) 50.4%,rgba(0,0,0,.09) 64%,rgba(0,0,0,0))}
+.al .leaf .shade{background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0) 60%)}
+/* grey page with generated stars */
+.al .pg.idle{background:#efefef}
+.al .starzone{position:absolute;inset:0;z-index:2;pointer-events:none}
+.al .gs{position:absolute;display:flex;align-items:center;gap:.4cqw;animation:alGs 7s ease-in-out forwards}
+.al .gs span{font-size:.62cqw;color:rgba(0,0,0,.55)}
+@keyframes alGs{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+/* the vinyl page */
+.al .pg.vr{background:linear-gradient(170deg,#eaf1fa,#d3e2f3 60%,#c7d9ee)}
+.al .vdisc{position:absolute;left:5cqw;top:11cqw;width:40cqw;height:40cqw;border-radius:50%;animation:alSpin 30s linear infinite;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(30,60,110,.28));z-index:1}
+.al .vdisc img{width:100%;height:100%}
+.al .vdisc .probe{position:absolute;width:1px;height:1px}
+.al .cdw.slower{animation-duration:60s}
+/* project title pages: cover picture in the free space */
+.al .cvr{position:absolute;z-index:1;overflow:hidden;background:#eee}
+.al .cvr img{width:100%;height:100%;object-fit:cover}
+.al .tpos{z-index:2}
+.al .go.gobk::before{content:"◂"}
+.al .rpage.big .rcols p{font-size:.95cqw}
+/* divider page */
+.al .pg.dv{background:var(--dvc);color:#fff}
+.al .pg.dv .folio,.al .pg.dv .folio b,.al .pg.dv .pturn,.al .pg.dv .pturn .ar{color:#fff}
+.al .dvin{position:absolute;left:4.4cqw;bottom:9cqw}
+.al .dvn{font-size:1.1cqw}
+.al .dvt{font-size:4cqw;line-height:1.05;font-weight:100;margin-top:.6cqw;max-width:36cqw}
+/* collection chooser: each project has its own Next button */
+.al .chs{display:flex;flex-direction:column}
+.al .ch{display:grid;grid-template-columns:2cqw 9cqw 1fr auto;gap:1.2cqw;align-items:center;padding:1.3cqw 0;border-top:var(--line) solid var(--faint);border-left:.3cqw solid var(--acc);padding-left:1cqw}
+.al .ch .cvr{position:relative;width:9cqw;height:7cqw}
+.al .ch .nocov{background:var(--acc)}
+.al .chn{color:var(--acc);font-size:.9cqw}
+.al .cht b{display:block;font-size:1.25cqw;font-weight:300}
+.al .cht p{font-size:.82cqw;color:var(--dim);margin-top:.3cqw;line-height:1.45}
+.al .snx{border-color:var(--acc);color:var(--acc)}
+.al .snx:hover{background:var(--acc);color:#fff}
+.al .snx::before{content:"";}
+.al .snx::after{content:"▸"}
+.al .vcr{position:absolute;inset:0;overflow:hidden;background:linear-gradient(170deg,#eaf1fa,#d3e2f3 60%,#c7d9ee)}
+.al .vcr .bgsheen{position:absolute;inset:0}
+
+/* v3: fill the whole screen; the stars page is white */
+html,body{margin:0;width:100%;height:100%;overflow:hidden}
+.al{position:fixed;inset:0;width:100vw;height:100vh;margin:0}
+.al .pg.idle.vl{background:#fff}
+
+/* ======================================================================
+   v4: project pages set like the digital site, pictures that open large, larger page corners and edges that turn,
+   a grainy hairline fold, and shades of the album's blue for the sub-projects
+   ====================================================================== */
+.al{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.7 0 0 0 -.45'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+
+/* the fold between the pages: an extremely thin, grainy shadow */
+.al .book::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:10px;margin-left:-5px;z-index:20;pointer-events:none;
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.05) 38%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.05) 62%,rgba(0,0,0,0));
+  -webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:180px;mask-size:180px}
+.al.on-cover .book::after{display:none}
+
+/* turning: a softer, more diffused, grainy shadow and crease */
+.al .leaf .shade{background:linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,.12) 28%,rgba(0,0,0,.03) 62%,rgba(0,0,0,0) 85%);
+  -webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:160px;mask-size:160px;filter:blur(1.5px)}
+.al .crease{left:calc(50% - 6cqw);width:12cqw;filter:blur(.35cqw);
+  background:linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.05) 28%,rgba(0,0,0,.2) 48.5%,rgba(255,255,255,.45) 51%,rgba(0,0,0,.07) 66%,rgba(0,0,0,0));
+  -webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:200px;mask-size:200px}
+.al .cleaf .shade{-webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:160px;mask-size:160px}
+
+/* folios: the number only */
+.al .folio{bottom:1.6cqw;font-size:.8cqw}
+
+/* page corners: larger, with the label raised and set bigger */
+.al .pturn{bottom:3cqw;height:auto;padding:.4cqw 6.4cqw .4cqw 3.6cqw;font-size:1.2cqw;gap:.8cqw;align-items:center;z-index:12}
+.al .pg.r .pturn{right:0;padding:.4cqw 6.4cqw .4cqw 1cqw}
+.al .pg.l .pturn{left:0;padding:.4cqw 1cqw .4cqw 8.6cqw}
+.al .pturn .nl{display:flex;flex-direction:column;line-height:1.15}
+.al .pg.r .pturn .nl{align-items:flex-end;text-align:right}
+.al .pturn .nl small{font-size:.66cqw;color:var(--dim);text-transform:uppercase}
+.al .pturn .ar{font-size:1.5cqw}
+.al .pturn .ear{bottom:-3cqw;width:4.8cqw;height:4.8cqw;transition:width .25s cubic-bezier(.3,.7,.2,1),height .25s cubic-bezier(.3,.7,.2,1);filter:drop-shadow(-.2cqw -.2cqw .4cqw rgba(0,0,0,.12))}
+.al .pg.r .pturn .ear,.al .pg.tq .pturn .ear,.al .pg.idle .pturn .ear{right:0;background:linear-gradient(315deg,transparent 0 50%,rgba(0,0,0,.18) 50%,#e9e9e9 calc(50% + 1px),#f7f7f7 100%)}
+.al .pg.l .pturn .ear{left:0;background:linear-gradient(45deg,transparent 0 50%,rgba(0,0,0,.18) 50%,#e9e9e9 calc(50% + 1px),#f7f7f7 100%)}
+.al .pturn:hover .ear,.al .pturn:focus-visible .ear,.al .pg:has(>.edge:hover) .pturn .ear{width:6.6cqw;height:6.6cqw}
+.al .pg.dv .pturn .nl small,.al .pg.tq .pturn .nl small{color:rgba(255,255,255,.8)}
+
+/* the outer edge of every page turns it too: a soft lift and the destination appear on hover */
+.al .edge{position:absolute;top:0;bottom:9cqw;width:3.6cqw;z-index:11;cursor:pointer;opacity:0;transition:opacity .25s}
+.al .pg.r>.edge{right:0}
+.al .pg.l>.edge{left:5.2cqw}
+.al .edge .eg{position:absolute;inset:0;-webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:160px;mask-size:160px}
+.al .pg.r>.edge .eg{background:linear-gradient(270deg,rgba(0,0,0,.13),rgba(0,0,0,.04) 45%,rgba(0,0,0,0))}
+.al .pg.l>.edge .eg{background:linear-gradient(90deg,rgba(0,0,0,.13),rgba(0,0,0,.04) 45%,rgba(0,0,0,0))}
+.al .edge .el{position:absolute;top:50%;white-space:nowrap;font-size:.95cqw;color:var(--acc);display:flex;align-items:center;gap:.5cqw;writing-mode:vertical-rl}
+.al .pg.r>.edge .el{right:.9cqw;transform:translateY(-50%)}
+.al .pg.l>.edge .el{left:.9cqw;transform:translateY(-50%) rotate(180deg)}
+.al .edge .el .ar{writing-mode:horizontal-tb;font-size:1.3cqw}
+.al .pg.l>.edge .el .ar{transform:rotate(180deg)}
+.al .edge:hover{opacity:1}
+.al .pg.dv>.edge .el,.al .pg.tq>.edge .el{color:#fff}
+.al .leaf .edge,.al .hold .edge,.al .cleaf .edge{display:none}
+
+/* the index strip: key tips just under the list, larger */
+.al .keys2{margin-top:2.4cqw;font-size:.74cqw;gap:1cqw;color:rgba(0,0,0,.7)}
+.al .keys2 .k{min-width:1.5cqw;height:1.5cqw;font-size:.68cqw}
+.al .sliver button{font-size:.9cqw;padding:.38cqw 0 .38cqw 1.6cqw}
+
+/* ---------- project title pages: everything at the top left ---------- */
+.al .pg.tp .in,.al .pg.cp .in,.al .pg.rp .in{top:3.4cqw;bottom:8.4cqw}
+.al .pg.r.rp .in{left:4.4cqw;right:8.6cqw}
+.al .tpage{display:flex;flex-direction:column;height:100%}
+.al .thead{flex:none}
+.al .thead .ttl{max-width:37cqw;font-size:2.7cqw;margin:.35cqw 0 .35cqw}
+.al .thead .ttl.big{font-size:3.6cqw}
+.al .thead .ty{font-size:.95cqw}
+.al .thead .lead{font-size:.98cqw;line-height:1.5;margin-top:.9cqw;max-width:37cqw}
+.al .qk{display:block;font-size:.66cqw;color:var(--acc);text-transform:uppercase;margin-bottom:.15cqw}
+.al .thead .tlist{margin-top:.8cqw}
+.al .thead .facts{margin-top:1cqw;max-width:37cqw;font-size:.76cqw;gap:.3cqw 1cqw;padding-top:.7cqw}
+.al .tlinks{display:flex;flex-wrap:wrap;gap:.3cqw 1.6cqw;margin-top:.9cqw}
+.al .tback{margin-top:.9cqw}
+.al .tpage>.flow{flex:1;min-height:0;margin-top:1.6cqw;padding-top:1.2cqw;border-top:var(--line) solid var(--faint)}
+.al .tpage>.flow:empty{border-top:0}
+.al .tpage>.fill{flex:1;min-height:0;margin-top:1.2cqw;display:flex;flex-direction:column}
+.al .flow{overflow:hidden}
+.al .spread:not(.meas) .flow{overflow-y:auto;scrollbar-width:thin}
+.al .cflow{height:100%}
+.al .meas{visibility:hidden;pointer-events:none;z-index:-1}
+
+/* embedded pages */
+.al .emb{flex:1;min-height:14cqw;border:var(--line) solid rgba(0,0,0,.4);background:#fafafa}
+.al .emb iframe{display:block;width:100%;height:100%;border:0}
+.al .ifph{width:100%;height:100%;background:#f3f3f3}
+
+/* the magazine, 2 × 2, under the title */
+.al .mag4{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.8cqw}
+.al .mag4 img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
+
+/* ---------- write-up pages, as on the digital site ---------- */
+.al .flow>:first-child{margin-top:0}
+.al .sh3{font-size:1.32cqw;font-weight:400;line-height:1.25;margin:2cqw 0 .7cqw}
+.al .sh4{font-size:1.02cqw;font-weight:400;margin:1.4cqw 0 .45cqw;color:var(--acc)}
+.al .pp{font-size:.86cqw;line-height:1.6;margin:0 0 .7cqw}
+.al .pp.fold-s{color:var(--dim)}
+.al .pp.dim{color:var(--dim);font-size:.78cqw}
+.al .pp strong{font-weight:500}
+.al .pl{list-style:none;margin:0 0 .5cqw}
+.al .pl li{position:relative;padding-left:1.25cqw;font-size:.84cqw;line-height:1.55}
+.al .pl>li::before{content:"+";position:absolute;left:0;top:0;color:var(--acc)}
+.al .pl .lt{display:block;font-weight:400}
+.al .pl li ul{list-style:none;margin-top:.15cqw}
+.al .pl li li{padding-left:.9cqw;margin-bottom:.15cqw}
+.al .pl li li::before{content:"·";position:absolute;left:.2cqw;top:0;color:var(--dim)}
+.al .pfx{margin:.4cqw 0 .9cqw}
+.al .pf{margin:.9cqw 0 1cqw;min-width:0}
+.al .pf img{display:block;border:var(--line) solid rgba(0,0,0,.3);background:#fff;object-fit:contain}
+.al .pf figcaption{margin-top:.35cqw;font-size:.66cqw;line-height:1.4;color:var(--dim)}
+.al .pf figcaption b{font-weight:400;color:var(--acc);margin-right:.45cqw}
+.al .prow{display:grid;column-gap:1.2cqw;align-items:start;margin:.9cqw 0 .4cqw}
+.al .prow .pf{margin:0}
+.al .prow.tight{column-gap:.6cqw;margin:0 0 .6cqw}
+.al .prow.tight img{border:0}
+.al img.crop{object-fit:cover}
+.al .plr{margin:.2cqw 0 .8cqw}
+.al .plink{display:inline-flex;align-items:baseline;gap:.45cqw;font-size:.84cqw;color:#000;text-decoration:none;border-bottom:var(--line) solid rgba(0,0,0,.45);padding-bottom:.1cqw}
+.al .plink .ar{color:var(--acc)}
+.al .plink:hover{color:var(--acc);border-color:var(--acc)}
+.al .orbb{margin:.9cqw 0}
+.al .orbb .nk{font-size:.7cqw;color:var(--acc);text-transform:uppercase;margin-bottom:.5cqw}
+.al .orbb .orb img{max-width:3.8cqw}
+.al .orbb .cap{margin-top:.6cqw}
+
+/* magazine rows: the spread, then its title, edition and link */
+.al .mrow{display:grid;grid-template-columns:23.6cqw 1fr;column-gap:1.2cqw;margin:0 0 1.1cqw;align-items:start}
+.al .mims{display:flex;gap:.4cqw}
+.al .mims img{border:var(--line) solid rgba(0,0,0,.3)}
+.al .mt{font-size:.92cqw;line-height:1.3;font-weight:400}
+.al .med{font-size:.68cqw;color:var(--acc);margin-top:.3cqw;text-transform:uppercase;line-height:1.35}
+.al .pp .med{margin-right:.4cqw}
+.al .mds{font-size:.72cqw;line-height:1.45;color:var(--dim);margin-top:.4cqw}
+.al .mtx .plink{margin-top:.5cqw;font-size:.74cqw}
+
+/* every picture can be opened */
+.al img.zm{cursor:zoom-in;transition:box-shadow .3s,transform .3s}
+.al img.zm:hover{box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.14)}
+.al .lbox{position:absolute;inset:0;z-index:200;background:rgba(250,250,250,.96);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.al .lbox[hidden]{display:none}
+.al .lbox figure{max-width:84%;max-height:88%;display:flex;flex-direction:column;align-items:center}
+.al .lbox img{max-width:100%;max-height:82vh;object-fit:contain;box-shadow:0 1cqw 3cqw rgba(0,0,0,.18)}
+.al .lbox figcaption{margin-top:.8cqw;font-size:.85cqw;color:var(--dim);white-space:pre-wrap;text-align:center}
+.al .lbox .lbx{position:absolute;top:1.6cqw;right:2cqw;font-size:.9cqw;display:flex;gap:.5cqw;align-items:center;cursor:pointer}
+.al .lbox .lbp,.al .lbox .lbn{position:absolute;top:50%;transform:translateY(-50%);font-size:2.4cqw;color:#0fb0a8;padding:2cqw;cursor:pointer}
+.al .lbox .lbp{left:1cqw} .al .lbox .lbn{right:1cqw}
+.al .lbox.one .lbp,.al .lbox.one .lbn{display:none}
+
+/* collection chooser: one or two cover pictures */
+.al .ch .cvr.two{display:grid;grid-template-columns:1fr 1fr;gap:.2cqw;background:none}
+.al .ch .cvr.two img{object-fit:cover}
+.al .cht p{font-size:.78cqw}
+.al .pg>.staff{bottom:7.8cqw !important}
