@@ -345,7 +345,12 @@ TT.album = function (root, opt) {
   const ASP = TT.ASP || {};
   const asp = s => ASP[decodeURI(u(s)).replace(/^\.\//, '')] || 1.5;
   let GLOSS = true;
-  const tx = t => (GLOSS ? escg(t) : esc(t)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // key figures stand out: money, percentages, degrees, counts like "36 of 44", multi-digit numbers and "4-hour"-style
+  // durations are marked; years, single digits and list numbers (01, 02 …) are left alone. Only text between tags is touched.
+  const STAT = /(?<![\w#&.:\/-])(\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:M|B|K|million|billion)\b)?(?:–\$?\d+(?:,\d{3})*(?:\.\d+)?[MBK]?)?|\d+(?:,\d{3})*(?:\.\d+)?(?:–\d+(?:,\d{3})*(?:\.\d+)?)?(?:%|°|\+|×|M\+?(?![a-z])|-(?:hour|day|week|month|fold|second|minute|step|point|year)s?\b)?(?:\s(?:of|out of|in)\s\d+(?:,\d{3})*\b)?)(?![\w’'])/g;
+  const isStat = m => /^\$|%|°|\+|×|M$|-[a-z]| of | in /.test(m) || !(/^\d$/.test(m) || /^0\d$/.test(m) || /^(1[6-9]|20)\d\d$/.test(m.replace(/,/g, '')));
+  const hiStats = h => h.split(/(<[^>]*>)/).map(x => x[0] === '<' ? x : x.replace(STAT, m => isStat(m) ? `<b class="stat">${m}</b>` : m)).join('');
+  const tx = t => hiStats((GLOSS ? escg(t) : esc(t)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'));
   const chunk = (a, n) => a.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
   const plink = (href, label) => `<a class="plink" href="${esc(isWeb(href) ? href : u(href))}" target="_blank" rel="noopener"><span class="ar">↗</span>${esc(label)}</a>`;
   // a picture: every one opens large when clicked
@@ -369,8 +374,10 @@ TT.album = function (root, opt) {
       if (p.facts) out.push({ html: `<dl class="facts pfx">${p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${tx(v)}</dd>`).join('')}</dl>` });
       (p.list || []).forEach(l => out.push({ html: `<ul class="pl"><li>${typeof l === 'string' ? tx(l) : `<span class="lt">${esc(l.t)}</span>${(l.items || []).length ? `<ul>${l.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}`}</li></ul>` }));
       if (p.figs) {
-        if (p.grid) chunk(p.figs, 3).forEach(r => out.push({ html: figRow(r, 19, 3) }));
+        // a grid of up to six pictures is one block, sized so all of it fits on one page
+        if (p.grid) { const rows = chunk(p.figs, 3); if (rows.length <= 2) out.push({ html: `<div class="pgridb">${rows.map(r => figRow(r, 16, 3)).join('')}</div>` }); else rows.forEach(r => out.push({ html: figRow(r, 19, 3) })); }
         else if (p.figs.length === 1) out.push({ html: figOne(p.figs[0], 27) });
+        else if (p.figs.reduce((t, f) => t + asp(f.src), 0) / p.figs.length > 1.8) p.figs.forEach(f => out.push({ html: figOne(f, 27) }));   // wide charts: one per row
         else chunk(p.figs, 2).forEach(r => out.push({ html: figRow(r, 22, 2) }));
       }
       if (p.orbs) orbBlocks().forEach(h => out.push({ html: h }));
@@ -409,10 +416,10 @@ TT.album = function (root, opt) {
       f: [['Role', 'Digital Operations Intern, Emerging Talent Associate'], ['Timing', 'Summer 2026'], ['Team', 'Digital Specialty Products'], ['Location', 'Los Angeles'], ['Skills', 'Workflow automation, SQL reporting, classification modeling, systems design']],
       blocks: () => rblocks(D[0].panels, 0, 0, []), links: () => linksOf(D[0].panels, []) },
     { t: 'Credit Karma Client Project', ty: 'Digital Product Design, 2026', k: 'Question',
-      s: 'How could Credit Karma become an everyday money habit for Gen Z? We surveyed 44 Gen Z adults, gathered prototype feedback from 25, and designed a first experience that leads with spending instead of credit.',
+      s: 'How could Credit Karma become an everyday money habit for Gen Z? Gen Z already checks their money constantly: 93% open their banking app every week. But they only look at the top layer: 84% check their balance, 77% move money between friends, and only 5% look at their credit score. We surveyed 44 Gen Z adults, gathered prototype feedback from 25, published a white paper, and designed a first experience that leads with spending instead of credit.',
       f: [['Role', 'UX Designer and Data Analyst'], ['Timing', 'Fall 2026'], ['Team', 'Kaytie Chung, Christine Shin, Jaimie Chun, Sally Joo'], ['Client', 'Intuit, Credit Karma']],
-      embed: { src: 'https://jaimiechun.github.io/credit-karma-v2/', t: 'Credit Karma prototype' },
-      blocks: () => rblocks(D[1].panels, 0, 1, []), links: () => linksOf(D[1].panels, []), gloss: 0 },
+      embed: { src: 'https://jaimiechun.github.io/credit-karma-v2/', t: 'Credit Karma prototype', phone: 1, note: 'The live prototype, running inside the phone. Scroll and tap through it as Maya would: onboarding, Money Rings, and the Sunday recap.' },
+      blocks: () => rblocks(D[1].panels, 0, 1, []), links: () => [['img/ck/whitepaper.pdf', 'Read the white paper (PDF)'], ...linksOf(D[1].panels, [])], gloss: 0 },
     { t: 'Polaris - FigBuild 2026', ty: 'Hackathon, 2026', k: 'Problem',
       s: 'We remember moments through senses and emotions, but our tools only record objective details, so the patterns behind comfort, joy and nostalgia go untracked. In a 3-day hackathon we built Polaris, which maps memories by how they felt, not when they happened.',
       f: [['Role', 'Concept Lead · UX/UI Designer'], ['Team', 'Rosie Nguyen, Hyouji Joo, Cheryl Nguyen, Reese Odvina'], ['Context', 'FigBuild 2026 · 3-day hackathon'], ['Skills', 'Concept development, UI design, wireframing, prototyping']],
@@ -484,7 +491,9 @@ TT.album = function (root, opt) {
       ${links.length ? `<p class="tlinks">${links.map(([h, l]) => plink(h, l)).join('')}</p>` : ''}
       ${j != null ? `<p class="tback"><button class="go gobk" data-go="@coll">Back to ${esc(PJ[i].t)}</button></p>` : ''}</div>`;
   }
-  const embedHtml = m => `<div class="emb"><iframe src="${esc(m.src)}" title="${esc(m.t || 'Embedded page')}" loading="lazy" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`;
+  // a phone-sized prototype runs at a real phone width (390 px) inside a drawn phone, scaled to fit (fitPhones)
+  const phoneHtml = m => `<div class="phwrap"><div class="phone"><div class="scr"><iframe src="${esc(m.src)}" title="${esc(m.t || 'Prototype')}" loading="lazy" allow="fullscreen"></iframe></div></div>${m.note ? `<p class="phnote"><span class="qk">Try it</span>${esc(m.note)}</p>` : ''}</div>`;
+  const embedHtml = m => m.phone ? phoneHtml(m) : `<div class="emb"><iframe src="${esc(m.src)}" title="${esc(m.t || 'Embedded page')}" loading="lazy" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`;
   let MH = null;
   function paginate(e, i, j) {
     seen = new Set(); GLOSS = e.gloss !== 0;
@@ -525,7 +534,7 @@ TT.album = function (root, opt) {
       if (si > 0 && (cur.length || box === tflow)) next();
       const secs = []; seg.forEach(b => { if (b.lvl === 3 || !secs.length) secs.push([[]]); const sc = secs[secs.length - 1]; if (b.lvl === 4 && sc[sc.length - 1].length) sc.push([]); sc[sc.length - 1].push(b); });
       secs.forEach(sc => {
-        if (sc.length > 1 && sc[0].every(x => x.keep)) sc.splice(0, 2, sc[0].concat(sc[1]));   // a bare heading goes with its first sub-section
+        if (sc.length > 1 && (sc[0].every(x => x.keep) || sc[0].length <= 3)) sc.splice(0, 2, sc[0].concat(sc[1]));   // a heading and its short intro go with the first sub-section   // a bare heading goes with its first sub-section
         if (place(sc.flat())) return;
         sc.forEach(sub => { if (!place(sub)) split(sub); });
       });
@@ -623,6 +632,11 @@ TT.album = function (root, opt) {
   root.addEventListener('scroll', glHide, true);
   let sp = $('.spread'), cover = $('.cover');
 
+  function fitPhones(el) {
+    (el || root).querySelectorAll('.phone .scr').forEach(scr => { const f = scr.querySelector('iframe'); if (!f || !scr.clientWidth) return;
+      const k = scr.clientWidth / 390; f.style.transform = `scale(${k})`; f.style.height = (scr.clientHeight / k) + 'px'; });
+  }
+  addEventListener('resize', () => fitPhones());
   function paintHud() {
     root.classList.toggle('on-cover', cur < 0);
     $$('.steps button').forEach((b, i) => b.classList.toggle('on', i === cur));
@@ -660,7 +674,7 @@ TT.album = function (root, opt) {
     busy = true;
     const fw = n > cur, lt = fw, old = sp, nu = build(n);   // forward: the right page turns over to the left
     if (n === 2) sel = -1;
-    book.insertBefore(nu, old); if (n === 2) paintSel(nu);
+    book.insertBefore(nu, old); fitPhones(nu); if (n === 2) paintSel(nu);
     if (reduce) { old.remove(); sp = nu; cur = n; paintHud(); busy = false; return; }
     const oL = old.querySelector('.pg.l'), oR = old.querySelector('.pg.r'), nL = nu.querySelector('.pg.l'), nR = nu.querySelector('.pg.r');
     const cl = el => { const c = el.cloneNode(true); keepVars(el, c); c.querySelectorAll('iframe').forEach(f => { const d = document.createElement('div'); d.className = 'ifph'; f.replaceWith(d); }); c.querySelectorAll('img[loading]').forEach(m => m.removeAttribute('loading')); return c; };
@@ -696,7 +710,7 @@ TT.album = function (root, opt) {
     if (FLIP) return flipOpen(n);
     if (busy) return; busy = true; n = n == null ? 0 : n;
     if (n === 2) sel = -1;
-    const nu = build(n); book.insertBefore(nu, sp); sp.remove(); sp = nu; if (n === 2) paintSel(sp);
+    const nu = build(n); book.insertBefore(nu, sp); sp.remove(); sp = nu; fitPhones(sp); if (n === 2) paintSel(sp);
     if (reduce) { cover.style.display = 'none'; cur = n; paintHud(); busy = false; return; }
     const doors = makeDoors(); cover.style.display = 'none'; root.classList.remove('on-cover');
     const bd = root.querySelector('.bdrop');
@@ -734,7 +748,7 @@ TT.album = function (root, opt) {
   const leafKF = (a, b) => [{ transform: `${P0}rotateY(${a}deg)` }, { transform: `${P0}rotateY(${(a + b) / 2}deg)`, offset: .5 }, { transform: `${P0}rotateY(${b}deg)` }];
   async function flipOpen(n) {
     if (busy) return; busy = true; n = n == null ? 0 : n; if (n === 2) sel = -1;
-    const nu = build(n); book.insertBefore(nu, sp); sp.remove(); sp = nu; if (n === 2) paintSel(sp);
+    const nu = build(n); book.insertBefore(nu, sp); sp.remove(); sp = nu; fitPhones(sp); if (n === 2) paintSel(sp);
     if (reduce) { cover.style.display = 'none'; root.classList.remove('lblack'); cur = n; paintHud(); busy = false; return; }
     crease(dur); const lf = coverLeaf(), a = lf.animate(leafKF(0, -180), { duration: dur, easing: ease, fill: 'forwards' });
     lf.querySelector('.shade').animate([{ opacity: 0 }, { opacity: .2 }], { duration: dur / 2, easing: 'ease-in', fill: 'forwards' });
@@ -897,7 +911,7 @@ TT.album = function (root, opt) {
   root.addEventListener('pointerenter', () => root.focus({ preventScroll: true }));
 
   layout();
-  sp.innerHTML = spread(0); paintHud();
-  if (opt.start != null && opt.start >= 0) { if (opt.sel != null) sel = opt.sel; cover.style.display = 'none'; root.classList.remove('lblack'); cur = opt.start; sp.innerHTML = spread(cur); if (cur === 2) paintSel(); paintHud(); }
+  sp.innerHTML = spread(0); paintHud(); fitPhones(sp);
+  if (opt.start != null && opt.start >= 0) { if (opt.sel != null) sel = opt.sel; cover.style.display = 'none'; root.classList.remove('lblack'); cur = opt.start; sp.innerHTML = spread(cur); if (cur === 2) paintSel(); paintHud(); fitPhones(sp); }
   return () => { document.removeEventListener('keydown', onKey); clearInterval(popT); };
 };
