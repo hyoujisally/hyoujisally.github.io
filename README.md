@@ -106,3 +106,21 @@ CD artwork is stored in `img/cd/`. The album script also contains fallback paths
 - `turntable/js/sizes.js` holds every picture's proportions so pages can be laid out before pictures load. If you add or replace pictures, regenerate it (or add the new path and its width ÷ height by hand).
 - Lighter copies of the large garment renders are in `img/_web/body/`.
 - Every picture on a project page opens large when clicked (← → to step through, Esc to close). Hovering the outer edge of any page shows where it turns to; click to turn.
+
+## December 13 update: writing project pages
+
+Panels in `TT.DETAIL` (content.js) now accept these extra fields:
+
+- `stage`: small label above a section heading (Intro, Initial research, Observations, Approach, Solution, End). Every top-level section gets a tiny music-note divider.
+- `lead`: a larger opening sentence. `quote: [text, who]`: a pull quote.
+- `stats: [[number, label], …]`, `flow: [{t, d}, …]`, `cards: [{t, d | items}, …]` (+ `cols`), `vs: [{t, items}, {t, items}]`: graphics that replace text.
+- `pair: 1` (+ `side: 'l' | 'r'`, `fw` picture width): the panel's text beside its first picture.
+- `slide: 1`: pictures at the full column width. `mh`: maximum picture height. `cols`: pictures per row.
+- `pdf: {src, h, label}`: an embedded PDF, page or Figma deck. `orbs: 1`: all 41 Polaris orbs on one page.
+- `br: 1`: start a new page.
+
+Emphasis is chosen by hand in text: `**text**` highlights, `^^text^^` sets text in the project's colour, `[[phrase|id]]` links a phrase to the picture whose fig has that `id` (hovering one points at the other).
+
+A project in `PJ` (album.js) can have `right: () => html` (a full page beside the title, used for the live prototypes), `fill` (something under the title), and `deco: 'stars'`.
+While editing, the browser console warns about any page that is text only.
+After adding pictures, run the size script again (or add their width ÷ height to `sizes.js`).

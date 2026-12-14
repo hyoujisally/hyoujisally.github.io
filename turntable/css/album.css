@@ -742,3 +742,135 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}
 .al .phone .scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:1.7cqw;background:#fff}
 .al .phone iframe{position:absolute;left:0;top:0;width:390px;border:0;transform-origin:0 0}
 .al .phnote{max-width:14cqw;font-size:.8cqw;line-height:1.5;color:var(--dim);margin-top:.4cqw}
+
+/* ======================================================================
+   v6: centred columns, more air, colour for structure, small note dividers, graphics in place of text
+   ====================================================================== */
+/* the text column sits in the middle of each page (35cqw), and a short page is centred top to bottom */
+.al .pg.l.tp .in,.al .pg.l.cp .in{left:10.1cqw;right:4.9cqw}
+.al .pg.r.rp .in{left:7.5cqw;right:7.5cqw}
+.al .cflow{display:flex;flex-direction:column}
+.al .cflow>:first-child{margin-top:auto !important}
+.al .cflow>:last-child{margin-bottom:auto !important}   /* centred when short, never pushed above the top when full */
+.al .cflow>*{flex:none}
+.al .thead .ttl,.al .thead .lead,.al .thead .facts{max-width:35cqw}
+
+/* more space between headers and what follows, most of all on title pages */
+.al .thead .tk{margin-bottom:.6cqw}
+.al .thead .ttl{margin:0 0 .7cqw}
+.al .thead .ty{margin-bottom:1.6cqw}
+.al .thead .lead{margin-top:0;line-height:1.62}
+.al .qk{margin-bottom:.5cqw}
+.al .thead .facts{margin-top:1.8cqw;padding-top:1.1cqw;row-gap:.45cqw}
+.al .tlinks{margin-top:1.4cqw}
+.al .tpage>.flow{margin-top:2.2cqw;padding-top:1.6cqw}
+.al .tpage>.fill{margin-top:2cqw}
+
+/* sections: a tiny staff with two notes, the stage in small capitals, the heading in the project's colour */
+.al .shd{margin:2.4cqw 0 1.2cqw}
+.al .flow>.shd:first-child{margin-top:0}
+.al .sdiv{display:flex;align-items:center;gap:.5cqw;color:var(--acc);opacity:.75;margin-bottom:1.3cqw;font-size:.85cqw;line-height:1}
+.al .sdiv i{flex:none;width:2.4cqw;height:0;border-top:var(--line) solid currentColor;opacity:.6}
+.al .flow>.shd:first-child .sdiv{display:none}
+.al .stage{font-size:.62cqw;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);opacity:.8;margin-bottom:.45cqw}
+.al .sh3{margin:0;font-size:1.42cqw;color:var(--acc);font-weight:400;line-height:1.25}
+.al .sh4{margin:1.8cqw 0 .7cqw;font-size:1.02cqw;color:#000;font-weight:500;display:flex;align-items:center;gap:.6cqw}
+.al .sh4::before{content:"";flex:none;width:.5cqw;height:.5cqw;border-radius:50%;background:var(--acc)}
+.al .pp,.al .pl li{color:#333}
+.al .pl .lt{color:var(--acc)}
+.al .plead{font-size:1.12cqw;line-height:1.55;color:#000;margin:0 0 1.2cqw;font-weight:300}
+.al em.acc{font-style:normal;color:var(--acc)}
+.al .pp strong,.al .pl strong,.al .lead strong,.al .plead strong,.al .card strong,.al .ptx strong{font-weight:500;color:#000;padding:0 .08em;
+  background:linear-gradient(transparent 55%,color-mix(in srgb,var(--acc) 26%,transparent) 55%,color-mix(in srgb,var(--acc) 26%,transparent) 92%,transparent 92%)}
+
+/* more space around pictures */
+.al .pf{margin:1.8cqw 0 1.6cqw}
+.al .prow{margin:1.8cqw 0 1.2cqw;column-gap:1.4cqw}
+.al .pf figcaption{margin-top:.6cqw}
+.al .flow>.pf:first-child,.al .flow>.prow:first-child{margin-top:0}
+
+/* graphics: big numbers, a flow of steps, cards, two-column comparisons, pull quotes */
+.al .stats{display:grid;gap:1cqw;margin:1.4cqw 0 1.6cqw}
+.al .sti{border-top:.18cqw solid var(--acc);padding-top:.7cqw}
+.al .sti b{display:block;font-size:2.3cqw;font-weight:200;color:var(--acc);line-height:1}
+.al .sti span{display:block;font-size:.72cqw;line-height:1.4;color:#444;margin-top:.45cqw}
+.al .flowc{list-style:none;display:grid;gap:1.6cqw;margin:1.4cqw 0 1.6cqw;counter-reset:f}
+.al .flowc li{position:relative;border:var(--line) solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:.5cqw;padding:.8cqw .8cqw .9cqw;background:color-mix(in srgb,var(--acc) 6%,#fff)}
+.al .flowc li:not(:last-child)::after{content:"";position:absolute;right:-1.35cqw;top:50%;width:1.1cqw;height:0;border-top:var(--line) solid var(--acc)}
+.al .flowc li:not(:last-child)::before{content:"";position:absolute;right:-1.4cqw;top:calc(50% - .25cqw);border:.25cqw solid transparent;border-left:.35cqw solid var(--acc);transform:translateX(.3cqw)}
+.al .flowc .fn{display:block;font-size:.6cqw;color:var(--acc);letter-spacing:.1em}
+.al .flowc b{display:block;font-size:.86cqw;font-weight:500;margin:.25cqw 0 .3cqw;line-height:1.3}
+.al .flowc li>span:last-child:not(.fn){display:block;font-size:.7cqw;line-height:1.45;color:#444}
+.al .cards{display:grid;gap:1cqw;margin:1.4cqw 0 1.6cqw}
+.al .card{border-left:.2cqw solid var(--acc);background:color-mix(in srgb,var(--acc) 6%,#fff);padding:.8cqw .9cqw}
+.al .card b{display:block;font-size:.86cqw;font-weight:500;color:var(--acc);line-height:1.3;margin-bottom:.35cqw}
+.al .card span,.al .card li{display:block;font-size:.74cqw;line-height:1.5;color:#333}
+.al .card ul{list-style:none}
+.al .card li::before{content:"· ";color:var(--acc)}
+.al .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2cqw;align-items:start;margin:1.4cqw 0 1.6cqw}
+.al .vx{color:var(--acc);font-size:1cqw;align-self:center}
+.al .vh{font-size:.86cqw;color:var(--acc);font-weight:500;border-bottom:var(--line) solid var(--acc);padding-bottom:.35cqw;margin-bottom:.5cqw}
+.al .vcol ul{list-style:none}
+.al .vcol li{font-size:.76cqw;line-height:1.5;color:#333;padding:.2cqw 0 .2cqw .9cqw;position:relative}
+.al .vcol li::before{content:"+";position:absolute;left:0;color:var(--acc)}
+.al .pq{margin:1.2cqw 0 1.4cqw;padding-left:1.2cqw;border-left:.2cqw solid var(--acc);font-size:.98cqw;line-height:1.55;font-weight:300;color:#000;font-style:italic}
+.al .pq cite{display:block;font-style:normal;font-size:.66cqw;color:var(--acc);margin-top:.4cqw;letter-spacing:.06em;text-transform:uppercase}
+
+/* text beside a picture, on alternating sides */
+.al .pair{display:grid;column-gap:1.8cqw;align-items:center;margin:1.4cqw 0 1.6cqw}
+.al .pair.l .ptx{order:2}
+.al .pair .pf{margin:0}
+.al .pair.r .pf{justify-self:end}
+
+/* embedded documents and sites */
+.al .pdfb{border:var(--line) solid rgba(0,0,0,.3);background:#f4f4f4;margin:1.4cqw 0 .6cqw}
+.al .pdfb iframe{width:100%;height:100%;border:0;display:block}
+.al .scaled .scr{position:relative;overflow:hidden;width:100%;height:100%}
+.al .scaled iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.al .scaled.desk{aspect-ratio:16/10;border:var(--line) solid rgba(0,0,0,.35);border-radius:.5cqw;overflow:hidden;margin:1.4cqw 0 .6cqw;background:#0b0b18}
+
+/* a whole page beside the title: the live prototype */
+.al .pg.rf .in{left:4cqw;right:4cqw;top:3cqw;bottom:7cqw}
+.al .rfull{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2cqw}
+.al .rfull .phone{height:calc(100% - 4cqw);max-height:none}
+.al .rfull .rfn{font-size:.8cqw;color:var(--dim);text-align:center;max-width:30cqw;line-height:1.5}
+.al .rfull .rfn .qk{display:inline;margin-right:.5cqw}
+.al .rfull .scaled.site{width:100%;aspect-ratio:auto;flex:1;min-height:0;border:var(--line) solid rgba(0,0,0,.35);border-radius:.6cqw;overflow:hidden;background:#0b0b18}
+
+/* the six Credit Karma screens under the title, without backgrounds */
+.al .scr6{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:.4cqw}
+.al .scr6 img{height:100%;max-height:21cqw;width:auto;min-width:0;max-width:16%;object-fit:contain;filter:drop-shadow(0 .4cqw .7cqw rgba(0,0,0,.18))}
+.al .scr6 img:nth-child(even){transform:translateY(1.2cqw)}
+
+/* closing pages: the title repeated with a fade on a shade of blue */
+.al .endbg{position:absolute;inset:0}
+.al .pg.endpg{background:none}
+.al .endp{position:absolute;left:0;right:0;top:0;bottom:2cqw;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.al .endp .endk{position:absolute;top:0;left:0;font-size:.72cqw;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.al .endrep{position:static;color:#fff}
+.al .endrep p{line-height:1.08;font-weight:100;white-space:nowrap}
+.al .endp .endn{margin-top:1.6cqw;font-size:.95cqw}
+.al .endp .endn span{display:block;font-size:.62cqw;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-bottom:.3cqw}
+.al .endp.up{justify-content:center}
+.al .endp.up .endt{font-size:2.6cqw;font-weight:200;line-height:1.15;max-width:30cqw}
+.al .endp.up .endk{position:static;margin-bottom:.8cqw}
+
+/* Polaris: small stars in the margins */
+.al .pstars{position:absolute;inset:0;pointer-events:none;z-index:0}
+.al .pstars i{position:absolute;font-style:normal;color:var(--acc);opacity:.55;animation:alTw 7s ease-in-out infinite}
+@keyframes alTw{0%,100%{opacity:.25}50%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.al .pstars i{animation:none}}
+
+/* a phrase and its picture: a dotted underline, and on hover both light up gently */
+.al .lk{border-bottom:var(--line) dotted var(--acc);cursor:default;transition:color .3s,background-color .3s}
+.al .lk.lkon{color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.al img[data-fid]{transition:outline-color .35s,box-shadow .35s}
+.al img[data-fid].lkon{outline:.14cqw solid var(--acc);outline-offset:.35cqw;animation:alLk 1.4s ease-out 1}
+@keyframes alLk{0%{outline-offset:1.2cqw;outline-color:transparent}100%{outline-offset:.35cqw}}
+.al .leaf .pstars,.al .hold .pstars{display:none}
+
+/* the colour system: all 41 orbs on one page */
+.al .orbb .orbs{gap:.7cqw .4cqw;margin-bottom:1.2cqw}
+.al .orbb .orb img{max-width:3.1cqw}
+.al .orbb .orb figcaption{font-size:.48cqw}
+.al .mrow{grid-template-columns:22cqw 1fr}

@@ -254,11 +254,7 @@ TT.album = function (root, opt) {
 
   // ---------- liner notes: the whole project, on an insert that slides over the facing page ----------
   // extra pictures for Polaris, placed after the section whose heading matches
-  const EXTRA = { 2: [
-    [/Main Experience/, { figs: [{ src: 'img/polaris/final.jpg', cap: 'The constellation, with the memory timeline above it and a Resonance Insight below.' }] }],
-    [/Constellation Grows/, { figs: [{ src: 'img/polaris/grows_clusters.jpg', cap: 'Clusters: emotionally connected memories.' }, { src: 'img/polaris/grows_bridges.jpg', cap: 'Bridges: the lines that connect distant moments.' }, { src: 'img/polaris/grows_signals.jpg', cap: 'Recurring signals: sensory cues that repeat across memories.' }] }],
-    [/Emotion and Color/, { orbs: 1 }],
-    [/Prototyping/, { figs: [{ src: 'img/polaris/before.jpg', cap: 'An earlier build of the constellation view.' }] }]] };
+  const EXTRA = {};
   const isWeb = h => /^https?:/.test(h || '');
   function notePanel(p, i) {
     let o = '';
@@ -341,58 +337,90 @@ TT.album = function (root, opt) {
   // The write-up is set the way the digital site sets it (section headings, sub-headings, + lists, captioned pictures) and
   // poured into pages when the album opens, so nothing is cut off.
   const ROM = ['I', 'II', 'III', 'IV'];
-  const W = 37;                                   // the text column of every project page, in cqw (the same on both sides)
+  const W = 35;                                   // the text column of every project page, in cqw (the same on both sides)
   const ASP = TT.ASP || {};
   const asp = s => ASP[decodeURI(u(s)).replace(/^\.\//, '')] || 1.5;
   let GLOSS = true;
-  // key figures stand out: money, percentages, degrees, counts like "36 of 44", multi-digit numbers and "4-hour"-style
-  // durations are marked; years, single digits and list numbers (01, 02 …) are left alone. Only text between tags is touched.
-  const STAT = /(?<![\w#&.:\/-])(\$\d+(?:,\d{3})*(?:\.\d+)?(?:\s?(?:M|B|K|million|billion)\b)?(?:–\$?\d+(?:,\d{3})*(?:\.\d+)?[MBK]?)?|\d+(?:,\d{3})*(?:\.\d+)?(?:–\d+(?:,\d{3})*(?:\.\d+)?)?(?:%|°|\+|×|M\+?(?![a-z])|-(?:hour|day|week|month|fold|second|minute|step|point|year)s?\b)?(?:\s(?:of|out of|in)\s\d+(?:,\d{3})*\b)?)(?![\w’'])/g;
-  const isStat = m => /^\$|%|°|\+|×|M$|-[a-z]| of | in /.test(m) || !(/^\d$/.test(m) || /^0\d$/.test(m) || /^(1[6-9]|20)\d\d$/.test(m.replace(/,/g, '')));
-  const hiStats = h => h.split(/(<[^>]*>)/).map(x => x[0] === '<' ? x : x.replace(STAT, m => isStat(m) ? `<b class="stat">${m}</b>` : m)).join('');
-  const tx = t => hiStats((GLOSS ? escg(t) : esc(t)).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'));
+  // Emphasis is chosen by hand in the content, not automatic:
+  //   **text**  → highlighter (the most important figures and findings)
+  //   ^^text^^  → the project's colour (a key term or a turn in the argument)
+  //   [[text|id]] → linked to the picture with that id: hovering either one points at the other
+  const marks = h => h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\^\^(.+?)\^\^/g, '<em class="acc">$1</em>')
+    .replace(/\[\[(.+?)\|([\w-]+)\]\]/g, '<span class="lk" data-lk="$2">$1</span>');
+  const tx = t => marks(GLOSS ? escg(t) : esc(t));
   const chunk = (a, n) => a.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
   const plink = (href, label) => `<a class="plink" href="${esc(isWeb(href) ? href : u(href))}" target="_blank" rel="noopener"><span class="ar">↗</span>${esc(label)}</a>`;
   // a picture: every one opens large when clicked
-  const zimg = (f, w, h, crop) => `<img class="zm${crop ? ' crop' : ''}" src="${u(f.src)}" alt="${esc(f.alt || f.t || f.cap || '')}" data-cap="${esc([f.t, f.cap].filter(Boolean).join(' · '))}" loading="lazy" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw">`;
-  const capOf = f => !f.nc && (f.t || f.cap) ? `<figcaption>${f.t ? `<b>${esc(f.t)}</b>` : ''}${esc(f.cap || '')}</figcaption>` : '';
-  function figOne(f, mh) { const a = asp(f.src), h = Math.min(W / a, mh || 26); return `<figure class="pf">${zimg(f, h * a, h)}${capOf(f)}</figure>`; }
-  function figRow(fs, mh, n) {                    // a row of whole pictures at one height
-    n = n || fs.length; const cw = (W - 1.2 * (n - 1)) / n, h = Math.min(mh || 26, ...fs.map(f => cw / asp(f.src)));
-    return `<div class="prow" style="grid-template-columns:repeat(${n},1fr)">${fs.map(f => `<figure class="pf">${zimg(f, h * asp(f.src), h)}${capOf(f)}</figure>`).join('')}</div>`;
+  const zimg = (f, w, h, crop) => `<img class="zm${crop ? ' crop' : ''}"${f.id ? ` data-fid="${f.id}"` : ''} src="${u(f.src)}" alt="${esc(f.alt || f.t || f.cap || '')}" data-cap="${esc([f.t, f.cap].filter(Boolean).join(' · '))}" loading="lazy" style="width:${w.toFixed(2)}cqw;height:${h.toFixed(2)}cqw">`;
+  const capOf = f => !f.nc && (f.t || f.cap) ? `<figcaption>${f.t ? `<b>${esc(f.t)}</b>` : ''}${tx(f.cap || '')}</figcaption>` : '';
+  function figOne(f, mh, w) { w = w || W; const a = asp(f.src), h = Math.min(w / a, mh || 26); return `<figure class="pf gfx">${zimg(f, h * a, h)}${capOf(f)}</figure>`; }
+  function figRow(fs, mh, n, w) {                 // a row of whole pictures at one height
+    w = w || W; n = n || fs.length; const cw = (w - 1.4 * (n - 1)) / n, h = Math.min(mh || 26, ...fs.map(f => cw / asp(f.src)));
+    return `<div class="prow gfx" style="grid-template-columns:repeat(${n},1fr)">${fs.map(f => `<figure class="pf">${zimg(f, h * asp(f.src), h)}${capOf(f)}</figure>`).join('')}</div>`;
   }
   function cropRow(fs, n, ratio) {                // a row of pictures cut to one shape (photos)
     const cw = (W - .6 * (n - 1)) / n, h = cw * (ratio || .75);
-    return `<div class="prow tight" style="grid-template-columns:repeat(${n},1fr)">${fs.map(f => `<figure class="pf">${zimg(f, cw, h, 1)}</figure>`).join('')}</div>`;
+    return `<div class="prow tight gfx" style="grid-template-columns:repeat(${n},1fr)">${fs.map(f => `<figure class="pf">${zimg(f, cw, h, 1)}</figure>`).join('')}</div>`;
+  }
+  // a tiny music-note divider and the section's stage (Intro, Research …) above every section heading
+  const NOTES = ['♪', '♫', '♩', '♬'];
+  let SECN = 0;
+  const secHead = (p) => { const n = SECN++; return `<div class="shd"><div class="sdiv" aria-hidden="true"><i></i><span>${NOTES[n % 4]}</span><span>${NOTES[(n + 1) % 4]}</span><i></i></div>${p.stage ? `<p class="stage">${esc(p.stage)}</p>` : ''}<h3 class="sh3">${esc(p.h)}</h3></div>`; };
+  // graphics that stand in for text
+  const statsHtml = st => `<div class="stats gfx" style="grid-template-columns:repeat(${st.length},1fr)">${st.map(([n, l]) => `<div class="sti"><b>${esc(n)}</b><span>${tx(l)}</span></div>`).join('')}</div>`;
+  const flowHtml = fl => `<ol class="flowc gfx" style="grid-template-columns:repeat(${fl.length},1fr)">${fl.map((x, k) => `<li><span class="fn">${String(k + 1).padStart(2, '0')}</span><b>${esc(x.t)}</b>${x.d ? `<span>${tx(x.d)}</span>` : ''}</li>`).join('')}</ol>`;
+  const cardsHtml = (cs, n) => `<div class="cards gfx" style="grid-template-columns:repeat(${n || Math.min(cs.length, 3)},1fr)">${cs.map(c => `<div class="card"><b>${esc(c.t)}</b>${c.d ? `<span>${tx(c.d)}</span>` : ''}${c.items ? `<ul>${c.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}</div>`).join('')}</div>`;
+  const vsHtml = v => `<div class="vs gfx">${v.map(c => `<div class="vcol"><p class="vh">${esc(c.t)}</p><ul>${c.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul></div>`).join('<span class="vx" aria-hidden="true">✦</span>')}</div>`;
+  const quoteHtml = q => `<blockquote class="pq">${tx(q[0])}${q[1] ? `<cite>${esc(q[1])}</cite>` : ''}</blockquote>`;
+  const pdfHtml = m => `<div class="pdfb gfx" style="height:${m.h || 40}cqw"><iframe src="${esc(isWeb(m.src) ? m.src : u(m.src))}${/\.pdf$/i.test(m.src) ? '#view=FitH&navpanes=0' : ''}" title="${esc(m.t || 'Document')}" loading="lazy" allow="fullscreen"></iframe></div><p class="plr">${plink(m.src, m.label || 'Open in a new tab')}</p>`;
+  // a page from another site, drawn at its own width (data-w) and scaled to fit, like a phone or a desktop screen
+  const scaledHtml = (m, cls) => `<div class="scaled ${cls || ''} gfx"><div class="scr" data-w="${m.w || 1280}"><iframe src="${esc(m.src)}" title="${esc(m.t || 'Embedded page')}" loading="lazy" allow="fullscreen"></iframe></div></div>`;
+  // text beside one picture; side alternates so pictures don't always sit in the same place
+  let SIDE = 0;
+  function pairHtml(p, f) {
+    const side = p.side || (SIDE++ % 2 ? 'l' : 'r'), fw = p.fw || 15.5, tw = W - fw - 1.8;
+    const a = asp(f.src), h = Math.min(fw / a, p.mh || 24);
+    const text = (p.p || []).map(x => `<p class="pp">${tx(x)}</p>`).join('') + (p.list || []).map(l => `<ul class="pl"><li>${typeof l === 'string' ? tx(l) : `<span class="lt">${esc(l.t)}</span>${(l.items || []).length ? `<ul>${l.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}`}</li></ul>`).join('') + (p.quote ? quoteHtml(p.quote) : '');
+    return `<div class="pair gfx ${side}" style="grid-template-columns:${side === 'l' ? `${fw}cqw ${tw}cqw` : `${tw}cqw ${fw}cqw`}"><div class="ptx">${text}</div><figure class="pf">${zimg(f, h * a, h)}${capOf(f)}</figure></div>`;
   }
   // a project's write-up (TT.DETAIL panels) as a list of blocks; a heading always stays with what follows it
   function rblocks(ps, depth, i, out) {
     (ps || []).forEach(p => {
+      if (p.br) { out.push({ br: 1 }); return; }
       const d = depth + (p.sub ? 1 : 0);
-      if (p.h) out.push({ html: d ? `<h4 class="sh4">${esc(p.h)}</h4>` : `<h3 class="sh3">${esc(p.h)}</h3>`, keep: 1, lvl: d ? 4 : 3 });
+      if (p.h) out.push(d ? { html: `<h4 class="sh4">${esc(p.h)}</h4>`, keep: 1, lvl: 4 } : { html: secHead(p), keep: 1, lvl: 3 });
+      if (p.lead) out.push({ html: `<p class="plead">${tx(p.lead)}</p>` });
+      if (p.pair && p.figs && p.figs.length) { out.push({ html: pairHtml(p, p.figs[0]) }); p = Object.assign({}, p, { p: null, list: null, quote: null, figs: p.figs.slice(1) }); }
+      if (p.stats) out.push({ html: statsHtml(p.stats) });
       (p.p || []).forEach(x => out.push({ html: `<p class="pp${p.fold ? ' fold-s' : ''}">${tx(x)}</p>` }));
+      if (p.quote) out.push({ html: quoteHtml(p.quote) });
       if (p.facts) out.push({ html: `<dl class="facts pfx">${p.facts.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${tx(v)}</dd>`).join('')}</dl>` });
+      if (p.flow) out.push({ html: flowHtml(p.flow) });
+      if (p.cards) out.push({ html: cardsHtml(p.cards, p.cols) });
+      if (p.vs) out.push({ html: vsHtml(p.vs) });
       (p.list || []).forEach(l => out.push({ html: `<ul class="pl"><li>${typeof l === 'string' ? tx(l) : `<span class="lt">${esc(l.t)}</span>${(l.items || []).length ? `<ul>${l.items.map(x => `<li>${tx(x)}</li>`).join('')}</ul>` : ''}`}</li></ul>` }));
-      if (p.figs) {
-        // a grid of up to six pictures is one block, sized so all of it fits on one page
-        if (p.grid) { const rows = chunk(p.figs, 3); if (rows.length <= 2) out.push({ html: `<div class="pgridb">${rows.map(r => figRow(r, 16, 3)).join('')}</div>` }); else rows.forEach(r => out.push({ html: figRow(r, 19, 3) })); }
-        else if (p.figs.length === 1) out.push({ html: figOne(p.figs[0], 27) });
-        else if (p.figs.reduce((t, f) => t + asp(f.src), 0) / p.figs.length > 1.8) p.figs.forEach(f => out.push({ html: figOne(f, 27) }));   // wide charts: one per row
-        else chunk(p.figs, 2).forEach(r => out.push({ html: figRow(r, 22, 2) }));
+      if (p.figs && p.figs.length) {
+        if (p.grid) { const rows = chunk(p.figs, 3); if (rows.length <= 2) out.push({ html: `<div class="pgridb gfx">${rows.map(r => figRow(r, 16, 3)).join('')}</div>` }); else rows.forEach(r => out.push({ html: figRow(r, 19, 3) })); }
+        else if (p.slide) p.figs.forEach(f => out.push({ html: figOne(f, 30) }));          // slides: the full column
+        else if (p.figs.length === 1) out.push({ html: figOne(p.figs[0], p.mh || 27, p.fw) });
+        else if (!p.cols && p.figs.reduce((t, f) => t + asp(f.src), 0) / p.figs.length > 1.8) p.figs.forEach(f => out.push({ html: figOne(f, p.mh || 27) }));
+        else chunk(p.figs, p.cols || 2).forEach(r => out.push({ html: figRow(r, p.mh || 22, p.cols || 2) }));
       }
-      if (p.orbs) orbBlocks().forEach(h => out.push({ html: h }));
+      if (p.orbs) out.push({ html: orbAll() });
+      if (p.pdf) out.push({ html: pdfHtml(p.pdf) });
+      if (p.site) out.push({ html: scaledHtml(p.site, 'desk') });
       [p.link, p.link2].forEach(l => { if (l) out.push({ html: `<p class="plr">${plink(l.href, l.label)}</p>` }); });
       rblocks(p.panels, d + 1, i, out);
       (EXTRA[i] || []).forEach(([re, x]) => { if (p.h && re.test(p.h)) rblocks([x], d + 1, i, out); });
     });
     return out;
   }
-  function orbBlocks() {
+  // all 41 memory orbs on one page
+  function orbAll() {
     const one = [], two = [], three = [];
     for (let i = 0; i < 6; i++) { one.push([i]); for (let j = i + 1; j < 6; j++) { two.push([i, j]); for (let k = j + 1; k < 6; k++) three.push([i, j, k]); } }
-    return [`<div class="orbb"><p class="nk">Single colours · 6</p><div class="orbs o6">${one.map(x => orb(x)).join('')}</div></div>`,
-      `<div class="orbb"><p class="nk">Two-colour blends · 15</p><div class="orbs o5">${two.map(x => orb(x)).join('')}</div></div>`,
-      `<div class="orbb"><p class="nk">Three-colour blends · 20</p><div class="orbs o5">${three.map(x => orb(x)).join('')}</div><p class="cap">All 41 memory orbs, drawn live in this page from my orb generator.</p></div>`];
+    const g = (lab, xs, n) => `<p class="nk">${lab} · ${xs.length}</p><div class="orbs" style="grid-template-columns:repeat(${n},1fr)">${xs.map(x => orb(x)).join('')}</div>`;
+    return `<div class="orbb gfx">${g('Single colours', one, 6)}${g('Two-colour blends', two, 8)}${g('Three-colour blends', three, 10)}</div>`;
   }
   // every link in a write-up, so the title page can list them all
   function linksOf(ps, acc) { walk(ps, p => [p.link, p.link2].forEach(l => { if (l && !acc.some(a => a[0] === l.href)) acc.push([l.href, l.label]); })); return acc; }
@@ -400,7 +428,7 @@ TT.album = function (root, opt) {
 
   // magazine rows: the spread (or pages) on the left, its title, edition and link beside it
   function mrow(it, mh) {
-    const gap = .4, maxw = 23.6, ws = it.imgs.map(s => asp(s)), tot = ws.reduce((a, b) => a + b, 0);
+    const gap = .4, maxw = 22, ws = it.imgs.map(s => asp(s)), tot = ws.reduce((a, b) => a + b, 0);
     const h = Math.min(mh || 15, (maxw - gap * (it.imgs.length - 1)) / tot);
     return `<div class="mrow"><div class="mims">${it.imgs.map(s => zimg({ src: s, t: it.t, cap: it.ed, alt: it.t }, h * asp(s), h)).join('')}</div>
       <div class="mtx"><p class="mt">${esc(it.t)}</p><p class="med">${esc(it.ed)}</p><p class="mds">${esc(it.d)}</p>${it.link ? plink(it.link, 'Read the issue') : ''}</div></div>`;
@@ -410,20 +438,25 @@ TT.album = function (root, opt) {
   const SNA = sub_(5, /Social Network/), FOX = sub_(5, /Dominion/), ACN = sub_(5, /Animal Crossing/);
   const CON = sub_(6, /Concert/);
 
+  const CKCAP = ['Your week, by the numbers', 'Money Rings: 2 of 3 closed', 'Your credit score, with no impact', 'Put it on your home screen', 'The Sunday notification', 'Budget pace: $85 spent, $32 under plan'];
   const PJ = [
     { t: 'Warner Music Group (Internship)', ty: 'Digital Operations, 2026', k: 'Problem',
       s: 'The Digital Specialty Products team’s YouTube claiming for Atlantic Records relied on manual sheet-checking and chasing missing information. I designed and prototyped two automated systems, an alert system and a parasitic-claim detector, to move that work into the background.',
       f: [['Role', 'Digital Operations Intern, Emerging Talent Associate'], ['Timing', 'Summer 2026'], ['Team', 'Digital Specialty Products'], ['Location', 'Los Angeles'], ['Skills', 'Workflow automation, SQL reporting, classification modeling, systems design']],
       blocks: () => rblocks(D[0].panels, 0, 0, []), links: () => linksOf(D[0].panels, []) },
     { t: 'Credit Karma Client Project', ty: 'Digital Product Design, 2026', k: 'Question',
-      s: 'How could Credit Karma become an everyday money habit for Gen Z? Gen Z already checks their money constantly: 93% open their banking app every week. But they only look at the top layer: 84% check their balance, 77% move money between friends, and only 5% look at their credit score. We surveyed 44 Gen Z adults, gathered prototype feedback from 25, published a white paper, and designed a first experience that leads with spending instead of credit.',
+      s: 'How could Credit Karma become an everyday money habit for Gen Z? Gen Z checks their money constantly, but 84% only look at their balance and just 5% at their credit score. We surveyed 44 Gen Z adults, tested three prototypes with 25, and designed a weekly recap that leads with spending instead of credit.',
       f: [['Role', 'UX Designer and Data Analyst'], ['Timing', 'Fall 2026'], ['Team', 'Kaytie Chung, Christine Shin, Jaimie Chun, Sally Joo'], ['Client', 'Intuit, Credit Karma']],
-      embed: { src: 'https://jaimiechun.github.io/credit-karma-v2/', t: 'Credit Karma prototype', phone: 1, note: 'The live prototype, running inside the phone. Scroll and tap through it as Maya would: onboarding, Money Rings, and the Sunday recap.' },
+      // the six screens, cut out, under the title; the live prototype fills the page beside it
+      fill: () => `<div class="scr6">${[1, 2, 3, 4, 5, 6].map(k => `<img class="zm" src="${u('img/ck/cut/screen' + k + '.png')}" alt="Karma Recap screen ${k}" data-cap="${esc(CKCAP[k - 1])}" loading="lazy">`).join('')}</div>`,
+      right: () => `<div class="phone"><div class="scr" data-w="390"><iframe src="https://jaimiechun.github.io/credit-karma-v2/" title="Credit Karma prototype, Karma Recap" loading="lazy" allow="fullscreen"></iframe></div></div><p class="rfn"><span class="qk">Try it</span>The live prototype. Scroll and tap through it as Maya would: onboarding, Money Rings and the Sunday recap.</p>`,
       blocks: () => rblocks(D[1].panels, 0, 1, []), links: () => [['img/ck/whitepaper.pdf', 'Read the white paper (PDF)'], ...linksOf(D[1].panels, [])], gloss: 0 },
     { t: 'Polaris - FigBuild 2026', ty: 'Hackathon, 2026', k: 'Problem',
       s: 'We remember moments through senses and emotions, but our tools only record objective details, so the patterns behind comfort, joy and nostalgia go untracked. In a 3-day hackathon we built Polaris, which maps memories by how they felt, not when they happened.',
       f: [['Role', 'Concept Lead · UX/UI Designer'], ['Team', 'Rosie Nguyen, Hyouji Joo, Cheryl Nguyen, Reese Odvina'], ['Context', 'FigBuild 2026 · 3-day hackathon'], ['Skills', 'Concept development, UI design, wireframing, prototyping']],
-      blocks: () => rblocks(D[2].panels, 0, 2, []), links: () => [['https://zone-droop-75286977.figma.site/', 'Open the live prototype'], ...linksOf(D[2].panels, [])], gloss: 0 },
+      deco: 'stars',
+      right: () => `<div class="scaled site gfx"><div class="scr" data-w="1440"><iframe src="https://zone-droop-75286977.figma.site/" title="Polaris live prototype" loading="lazy" allow="fullscreen"></iframe></div></div><p class="rfn"><span class="qk">Try it</span>The live Polaris site. Add a memory and watch it become a star.</p>`,
+      blocks: () => rblocks(D[2].panels, 0, 2, []), links: () => [['https://zone-droop-75286977.figma.site/', 'Open the live prototype'], ...linksOf(D[2].panels, []).filter(l => !/color-combinations/.test(l[0]))], gloss: 0 },
     { t: 'User Research: CradleWave', ty: 'Human-Centered Product Design, 2026', k: 'Problem',
       s: 'Roll tacking can normally only be practiced on the water; on land it takes several people lifting a boat. I led the user research behind CradleWave, a land-based simulator for the Northwestern Sailing Team, so each design decision traces back to something sailors said or did.',
       f: [['Role', 'User research: observation, interviews, synthesis, prototype testing'], ['Team', 'Nolan Hannan, Sera Hong, Sally Joo, Amantle Peloewetse, Ben Runde'], ['Context', 'Human-centered design course'], ['Outcome', 'A full-scale prototype built around a real 420, delivered to the Northwestern Sailing Center']],
@@ -496,7 +529,7 @@ TT.album = function (root, opt) {
   const embedHtml = m => m.phone ? phoneHtml(m) : `<div class="emb"><iframe src="${esc(m.src)}" title="${esc(m.t || 'Embedded page')}" loading="lazy" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe></div>`;
   let MH = null;
   function paginate(e, i, j) {
-    seen = new Set(); GLOSS = e.gloss !== 0;
+    seen = new Set(); GLOSS = e.gloss !== 0; SECN = 0; SIDE = 0;
     const fill = e.embed ? embedHtml(e.embed) : e.fill ? e.fill() : '';
     const H0 = head(e, i, j), blocks = e.subs ? [] : (e.blocks ? e.blocks() : []);
     if (!MH) { MH = document.createElement('div'); MH.className = 'spread meas'; MH.setAttribute('aria-hidden', 'true'); book.appendChild(MH); }
@@ -524,7 +557,7 @@ TT.album = function (root, opt) {
         box.lastElementChild.remove(); cur.pop(); mine--;
         const carry = [], take = () => { carry.unshift(cur.pop()); box.lastElementChild.remove(); mine--; };
         while (mine > 1 && cur[cur.length - 1].keep) take();
-        if (k === bl.length - 1 && mine > 2) take();
+        if (k === bl.length - 1 && mine > 2 && !carry.length && !/gfx/.test(b.html)) take();
         next(); mine = 0; carry.concat(b).forEach(x => { box.insertAdjacentHTML('beforeend', x.html); cur.push(x); mine++; });
       });
     };
@@ -534,14 +567,19 @@ TT.album = function (root, opt) {
       if (si > 0 && (cur.length || box === tflow)) next();
       const secs = []; seg.forEach(b => { if (b.lvl === 3 || !secs.length) secs.push([[]]); const sc = secs[secs.length - 1]; if (b.lvl === 4 && sc[sc.length - 1].length) sc.push([]); sc[sc.length - 1].push(b); });
       secs.forEach(sc => {
-        if (sc.length > 1 && (sc[0].every(x => x.keep) || sc[0].length <= 3)) sc.splice(0, 2, sc[0].concat(sc[1]));   // a heading and its short intro go with the first sub-section   // a bare heading goes with its first sub-section
+        if (sc.length > 1 && sc[0].every(x => x.keep)) sc.splice(0, 2, sc[0].concat(sc[1]));   // a bare heading always goes with its first sub-section
         if (place(sc.flat())) return;
+        // a heading and a short intro would rather start the page with their first sub-section; if that pair doesn't fit, each part goes on its own
+        if (sc.length > 1 && sc[0].length <= 3 && place(sc[0].concat(sc[1]))) sc.splice(0, 2);
         sc.forEach(sub => { if (!place(sub)) split(sub); });
       });
     });
     if (pages.length > 1 && !pages[pages.length - 1].length) pages.pop();
     const html = pages.map(p => p.map(b => b.html).join(''));
     e.pages = [`<div class="tpage">${H0}${fill ? `<div class="fill">${fill}</div>` : `<div class="flow">${html[0]}</div>`}</div>`, ...html.slice(1).map(h => `<div class="flow cflow">${h}</div>`)];
+    if (e.right) e.pages.splice(1, 0, `<div class="rfull">${e.right()}</div>`);   // a page of its own beside the title (a live prototype)
+    // every page should carry something to look at; any that is text only is reported in the console while editing
+    e.pages.forEach((h, k) => { if (k && !/gfx|<img|<iframe|class="scaled/.test(h)) console.warn('Text-only page:', e.t, 'page', k + 1, '|', h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 160)); });
     GLOSS = true;
   }
   // ---------- the flat list of spreads (filled by layout(), once the album is on the screen and pages can be measured) ----------
@@ -552,7 +590,7 @@ TT.album = function (root, opt) {
   if (MH) { MH.remove(); MH = null; }
   SP.length = 0; SP.push({ t: 'vinyl' }, { t: 'about' }, { t: 'list' });
   PJ.forEach((x, i) => {
-    MAIN[i] = SP.length; const nsp = e => Math.ceil((e.pages.length + 2) / 2);   // + the two transition pages in front
+    MAIN[i] = SP.length; const nsp = e => Math.ceil((e.pages.length + 3) / 2);   // + the two transition pages in front and the closing page
     if (x.subs) {
       SP.push({ t: 'coll', i, q: 0 }); const coll = SP.length; SP.push({ t: 'coll', i, q: 1 }); SUBS[i] = [];
       x.subs.forEach((e, j) => { SUBS[i].push(SP.length); for (let q = 0; q < nsp(e); q++) SP.push({ t: 'sub', i, j, q, first: q === 0, last: q === nsp(e) - 1, coll }); });
@@ -566,8 +604,26 @@ TT.album = function (root, opt) {
   const divider = (e, no_) => `<div class="dvin"><p class="dvn">${no_}</p><p class="dvt">${esc(e.t)}</p></div>`;
   const chooser = (x, i) => `<div class="chs"><p class="lab">${esc(x.t)}</p><p class="ty" style="margin:.5cqw 0 1.2cqw">Choose a project to open it</p>${x.subs.map((e, j) => `<div class="ch" style="--acc:${e.c}"><span class="chn">${ROM[j]}</span>${cvr(e.cover, '') || '<span class="cvr nocov"></span>'}<div class="cht"><b>${esc(e.t)}</b><p>${esc(e.ty)}</p></div><button class="go snx" data-go="${SUBS[i][j]}">Open</button></div>`).join('')}</div>`;
   // a project's own closing page, when its pages end on a left page
-  const endPage = (e, S) => { const n = nxt(SP.indexOf(S)), N = SP[n];
-    return `<div class="endp"><p class="tk">End of ${S.t === 'sub' ? 'Track ' + no(S.i) + ' · ' + ROM[S.j] : 'Track ' + no(S.i)}</p><p class="endt">${esc(e.t)}</p>${N ? `<p class="endn"><span class="qk">${S.t === 'sub' ? 'Back to' : 'Up next'}</span>${esc(S.t === 'sub' ? PJ[S.i].t : N.t === 'end' ? 'Contact' : PJ[N.i] ? PJ[N.i].t : SHORT(N))}</p>` : ''}</div>`; };
+  // closing pages: the title repeated with a fade, like the name page, on a shade of the album's blue picked for each project;
+  // when the closing page falls on the left, its right-hand partner says what comes next
+  const SHADES = ['#1a8fa8', '#2486b4', '#2b79b2', '#3b72b8', '#3d66a8', '#5089c4', '#4aa3c0', '#2f86a8', '#6a9fd0', '#1f6f9a'];
+  const shadeOf = k => SHADES[((k * 7919) % 104729) % SHADES.length];
+  const nextOf = S => { const N = SP[nxt(SP.indexOf(S))]; return S.t === 'sub' ? ['Back to', PJ[S.i].t] : !N || N.t === 'end' ? ['Up next', 'Contact'] : ['Up next', PJ[N.i] ? PJ[N.i].t : SHORT(N)]; };
+  function endPage(e, S, side) {
+    const fs = Math.min(4.3, 72 / e.t.length).toFixed(2);
+    const tno = `Track ${no(S.i)}${S.t === 'sub' ? ' · ' + ROM[S.j] : ''}`, [lab, nt] = nextOf(S);
+    return `<div class="endp"><p class="endk">End of ${tno}</p><div class="rep endrep">${Array.from({ length: 6 }, (_, j) => `<p style="font-size:${fs}cqw;opacity:${(.28 + j * .144).toFixed(2)}">${esc(e.t)}</p>`).join('')}</div><p class="endn"><span>${lab}</span>${esc(nt)}</p></div>`;
+  }
+  function nextPage(e, S) {
+    const [lab, nt] = nextOf(S);
+    return `<div class="endp up"><p class="endk">${lab}</p><p class="endt">${esc(nt)}</p></div>`;
+  }
+  // small four-point stars scattered in a page's margins (Polaris), placed the same way every time
+  function pstars(seed) {
+    let r = seed * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+    return `<div class="pstars" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => { const band = k % 3, x = band === 2 ? 93 + rnd() * 5 : 4 + rnd() * 90, y = band === 0 ? 1 + rnd() * 4 : band === 1 ? 86 + rnd() * 6 : 8 + rnd() * 76;
+      return `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;font-size:${(.5 + rnd() * .9).toFixed(2)}cqw;animation-delay:${(rnd() * 6).toFixed(1)}s">${rnd() > .55 ? '✦' : '✧'}</i>`; }).join('')}</div>`;
+  }
   // one spread of a project or sub-project. Its pages run: a colour transition spread (track number | title),
   // then the title page and the write-up, then a closing page if the count is odd. A collection: transition, then title | chooser.
   function ent(S, a, b) {
@@ -577,9 +633,11 @@ TT.album = function (root, opt) {
       if (idx === 0) return page('l', `<div class="dvin dvl"><p class="dvn">Track ${tno}</p><p class="dvty">${esc(e.ty)}</p></div>`, fo, sky('left:8.6cqw;top:6cqw;width:30cqw;height:22cqw', 40 + i + (S.j || 0) * 7, 9, '#fff', 300, 220, true), 'dv');
       if (idx === 1) return page('r', `<div class="dvin"><p class="dvn">${tno}</p><p class="dvt">${esc(e.t)}</p></div>`, fo, staff('left:3.6cqw;bottom:9cqw;width:calc(100% - 8cqw);height:3.4cqw', 31 + i + (S.j || 0), 520, '#fff'), 'dv');
       if (S.t === 'coll') return side === 'l' ? page('l', e.pages[0], fo, '', 'tp') : page('r', chooser(x, i), fo, '', 'rp');
-      if (idx - 2 >= n) return page(side, endPage(e, S), fo, '', 'cp');
-      const html = e.pages[idx - 2].replace('data-go="@coll"', `data-go="${S.coll}"`);
-      return page(side, html, fo, '', idx === 2 ? 'tp' : side === 'l' ? 'cp' : 'rp');
+      const ebg = d => `<div class="endbg" style="background:${shadeOf(S.i * 10 + (S.j == null ? 9 : S.j) + d)}"></div>`;
+      if (idx - 2 === n) return page(side, endPage(e, S, side), fo, ebg(side === 'r' ? 3 : 0) + sky('right:4cqw;top:5cqw;width:20cqw;height:14cqw', 60 + i + (S.j || 0), 7, '#fff', 300, 190, true), 'dv endpg');
+      if (idx - 2 > n) return page(side, nextPage(e, S), fo, ebg(5) + sky('left:8cqw;top:5cqw;width:28cqw;height:20cqw', 70 + i + (S.j || 0), 9, '#fff', 300, 220, true), 'dv endpg');
+      const html = e.pages[idx - 2].replace('data-go="@coll"', `data-go="${S.coll}"`), rf = e.right && idx === 3;
+      return page(side, html, fo, e.deco === 'stars' ? pstars(idx * 13 + i) : '', idx === 2 ? 'tp' : rf ? 'rp rf' : side === 'l' ? 'cp' : 'rp');
     };
     return `<div style="display:contents;${st}">${mk(2 * S.q, 'l', a)}${mk(2 * S.q + 1, 'r', b)}</div>`;
   }
@@ -633,8 +691,8 @@ TT.album = function (root, opt) {
   let sp = $('.spread'), cover = $('.cover');
 
   function fitPhones(el) {
-    (el || root).querySelectorAll('.phone .scr').forEach(scr => { const f = scr.querySelector('iframe'); if (!f || !scr.clientWidth) return;
-      const k = scr.clientWidth / 390; f.style.transform = `scale(${k})`; f.style.height = (scr.clientHeight / k) + 'px'; });
+    (el || root).querySelectorAll('.phone .scr, .scaled .scr').forEach(scr => { const f = scr.querySelector('iframe'); if (!f || !scr.clientWidth) return;
+      const w = +scr.dataset.w || 390, k = scr.clientWidth / w; f.style.width = w + 'px'; f.style.transform = `scale(${k})`; f.style.height = (scr.clientHeight / k) + 'px'; });
   }
   addEventListener('resize', () => fitPhones());
   function paintHud() {
@@ -788,6 +846,10 @@ TT.album = function (root, opt) {
   // a page copied onto a turning leaf leaves its spread, and with it the project's colours (--acc, --dvc are set on the
   // spread): carry them over, or a colour page turns transparent mid-turn
   function keepVars(from, to) { const cs = getComputedStyle(from); ['--acc', '--dvc'].forEach(v => { const x = cs.getPropertyValue(v); if (x) to.style.setProperty(v, x.trim()); }); }
+  // ---------- a phrase and its picture point at each other on hover (visual guidance only) ----------
+  const lkSet = (id, on) => { if (!id) return; sp.querySelectorAll(`[data-lk="${id}"], [data-fid="${id}"]`).forEach(el => el.classList.toggle('lkon', on)); };
+  root.addEventListener('mouseover', e => { const t = e.target.closest && e.target.closest('[data-lk], img[data-fid]'); if (t) lkSet(t.dataset.lk || t.dataset.fid, true); });
+  root.addEventListener('mouseout', e => { const t = e.target.closest && e.target.closest('[data-lk], img[data-fid]'); if (t) lkSet(t.dataset.lk || t.dataset.fid, false); });
   // ---------- pictures open large when clicked ----------
   const lb = document.createElement('div'); lb.className = 'lbox'; lb.hidden = true; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Picture');
   lb.innerHTML = `<button class="lbx" data-lbx aria-label="Close">Close <span class="k">Esc</span></button><button class="lbp" data-lbp aria-label="Previous picture">◂</button><figure><img alt=""><figcaption></figcaption></figure><button class="lbn" data-lbn aria-label="Next picture">▸</button>`;
